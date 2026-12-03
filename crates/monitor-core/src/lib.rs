@@ -4,6 +4,7 @@
 
 pub mod clock;
 pub mod collab;
+pub mod desk;
 pub mod meter;
 pub mod recorder;
 pub mod session;

@@ -2,6 +2,11 @@
 
 Running notes, newest first.
 
+## 2026-12-03: the desk (the window's rules)
+
+- What changed: `monitor_core::desk::Desk` over the session: `view()` gives sources (kind, meter, clip, armed, latency record in ms with its quality, the link's state and whole delay, trim in ms), the mix meter, the transport (rolling, tempo, bar and beat), the running take (waiting for its bar, seconds) and the last take's folder. `act()` takes Arm, Trim (ms), ResetTrim, Start and Stop (sent to the host through a `TransportLink`), Record (on the next bar while rolling, else at once; again to stop and write `take-N` with `aligned/`) and Export (the last take again with the current trims).
+- Checks: `tests/desk.rs`: meters, arm, trims, a take written and loaded back with its trim, a re-aligned export after a trim change, nothing armed, no transport; with an in-process host 2 s ahead, Start and Stop reach it, the position reads bar 1 beat 2, and Record waits for the next bar exactly 1.5 s ahead. fmt, clippy, tests.
+
 ## 2026-12-03: the session clock and the headless S1b check
 
 - What changed: `monitor_core::clock::next_bar_frame` (the mix frame where the next bar's audio arrives: the plan's bar on session time, put on this clock by the follower's offset, plus the alignment delay) and `bars_frames`. The mix tap is no longer limited; the limiter is on the device route only, so the mix as heard is the true sum and listening stays at full scale or below. New example `take`: hears stage apps over the network, follows a weirdnet-songnotes transport host and asks it to start (`transport.control`), records N bars from the next bar, writes the take (raw, `manifest.json`, `mix.wav`, `aligned/`), and checks it; `--trim` re-aligns into `trimmed/`.
