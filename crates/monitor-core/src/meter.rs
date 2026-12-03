@@ -44,7 +44,12 @@ impl Meter {
         self.level = Level { peak, rms, hold: fallen.max(peak), clipped: self.level.clipped || peak >= 1.0 };
     }
 
-    /// The reading now.
+    /// Its channel count.
+    pub fn channels(&self) -> u16 {
+        self.channels
+    }
+
+    /// The reading.
     pub fn level(&self) -> Level {
         self.level
     }

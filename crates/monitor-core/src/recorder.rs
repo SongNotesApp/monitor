@@ -57,7 +57,12 @@ impl Monitor {
 
     /// Start a take; armed sources record from now on.
     pub fn start(&mut self, take: &str) {
-        let recs = self.sources.iter().filter(|(_, s)| s.armed).map(|(id, s)| (id.clone(), StemRecorder::for_stream(&s.info))).collect();
+        let recs = self
+            .sources
+            .iter()
+            .filter(|(_, s)| s.armed)
+            .map(|(id, s)| (id.clone(), StemRecorder::new(s.meter.channels(), s.info.clock_rate)))
+            .collect();
         self.recording = Some((take.to_string(), recs));
     }
 
