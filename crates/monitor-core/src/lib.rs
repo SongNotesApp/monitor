@@ -2,6 +2,7 @@
 //! weirdnet-audio-record.
 #![forbid(unsafe_code)]
 
+pub mod collab;
 pub mod meter;
 pub mod recorder;
 
