@@ -32,11 +32,15 @@ impl Monitor {
         Monitor { sample_rate, sources: BTreeMap::new(), recording: None }
     }
 
-    /// Add or replace a source (raw PCM f32), armed.
+    /// Add or replace a source (raw PCM f32), armed. A talkback stream (the `kind=talkback`
+    /// parameter) is always [`SourceKind::Talkback`] and starts disarmed: a voice joins a take only
+    /// when armed on purpose, and never the mix.
     pub fn add_source(&mut self, info: StreamInfo, kind: SourceKind, latency: LatencyRecord) {
+        let talkback = weirdnet_songnotes::talk::is_talkback(&info.params);
+        let kind = if talkback { SourceKind::Talkback } else { kind };
         let ch = info.param("channels").and_then(|c| c.parse().ok()).unwrap_or(2);
         let meter = Meter::new(info.clock_rate, ch);
-        self.sources.insert(info.id.to_string(), SourceState { info, meter, armed: true, latency, kind });
+        self.sources.insert(info.id.to_string(), SourceState { info, meter, armed: !talkback, latency, kind });
     }
 
     /// Arm or disarm a source for the next take.

@@ -4042,9 +4042,9 @@ dependencies = [
 
 [[package]]
 name = "weirdnet-audio-record"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "065d8f28ff777e5311c53bdc491ee4def5143592fd468b20a77ae36a8966c8a2"
+checksum = "79a3aa849937de63b48999a9ae5d6481be50da7b3b45aaa8940886d6654aa04e"
 dependencies = [
  "serde",
  "serde_json",
@@ -4176,9 +4176,9 @@ dependencies = [
 
 [[package]]
 name = "weirdnet-songnotes"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72955c85e81f96cbbfba967d1e668f867178591d839a4ce8c52b19daa9e21f9f"
+checksum = "33c6fc39a1c88eed9d30c21d6f74f9ede33971ca4f2f16b9827ced7bc31b1e3f"
 dependencies = [
  "getrandom 0.3.4",
  "serde",
