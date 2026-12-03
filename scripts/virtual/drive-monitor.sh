@@ -22,12 +22,15 @@ sleep 1
 MONITOR_AUDIO=pipewire MONITOR_LOG=1 MONITOR_EXIT_AFTER_MS=120000 "$bin" --transport "$t/tl" --live dm1="$t/dm1-link:dm1/out" \
   --live dm2="$t/dm2-link:dm2/out:device" --register "$t/allow" --align 80 --out "$out/takes" >>"$log" 2>&1 &
 pid=$!
+sleep 0.3
+envs=$(tr '\0' '\n' </proc/$pid/environ | grep -E '^(DISPLAY|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|PIPEWIRE_RUNTIME_DIR)=' | sed 's/^/   /')
 trap 'kill $pid $wm $d1 $d2 $host 2>/dev/null' EXIT
 for _ in $(seq 100); do grep -q "window opened" "$log" && break; sleep 0.2; done
 grep -q "window opened" "$log" || { say "window did not open"; cat "$log"; exit 1; }
 say "status: $(grep '^monitor ' "$log" | sed 's/^monitor [^ ]* · //')"
-say "environment of the window:"
-tr '\0' '\n' </proc/$pid/environ | grep -E '^(DISPLAY|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|PIPEWIRE_RUNTIME_DIR)=' | sed 's/^/   /' | tee -a "$report"
+# read at the start: later the process's environment block can be overwritten, and the read comes back empty
+say "environment of the window (read at start):"
+echo "$envs" | tee -a "$report"
 win=$(xdotool search --pid $pid 2>/dev/null | tail -1)
 xdotool windowfocus "$win" 2>/dev/null; sleep 0.3
 eval "$(xdotool getwindowgeometry --shell "$win")"
@@ -48,7 +51,7 @@ sleep 4
 shot 01-waiting
 # button positions in the client area, from 01-waiting.png (MONITOR_COORDS overrides: a file of shell assignments)
 START_X=44 START_Y=48 STOP_X=118 STOP_Y=48 REC_X=380 REC_Y=48 EXPORT_X=470 EXPORT_Y=48
-ARM_DM2_X=230 ARM_DM2_Y=290 TRIM_UP_DM2_X=230 TRIM_UP_DM2_Y=340
+ARM_DM2_X=230 ARM_DM2_Y=290 TRIM_UP_DM2_X=230 TRIM_UP_DM2_Y=340 TRIM_DM2_X=245 TRIM_DM2_Y=321 TEMPO_X=290 TEMPO_Y=48
 [ -n "${MONITOR_COORDS:-}" ] && . "$MONITOR_COORDS"
 
 say "== transport and sound =="
@@ -73,6 +76,17 @@ click $TRIM_UP_DM2_X $TRIM_UP_DM2_Y; click $TRIM_UP_DM2_X $TRIM_UP_DM2_Y; check 
 click $EXPORT_X $EXPORT_Y; check "Export re-aligns" expect_msg "re-aligned with the current trims"
 check "the manifest carries the trim" grep -q '"trim": 96' "$out/takes/take-1/manifest.json"
 say "files: $(cd "$out/takes" && find . -type f -printf '%p %s bytes; ')"
+
+say "== typed trim and tempo =="
+key() { xdotool key --window "$win" "$1"; sleep 0.15; }
+click $TRIM_DM2_X $TRIM_DM2_Y
+for k in BackSpace BackSpace BackSpace BackSpace BackSpace minus 3 period 5 Return; do key $k; done
+check "typing -3.5 sets the dm2 trim" expect_msg "dm2 trim -3.50 ms"
+click $TRIM_DM2_X $TRIM_DM2_Y; key 7; click 700 400; check "a click elsewhere cancels" expect_msg "unchanged"
+click $TEMPO_X $TEMPO_Y
+for k in BackSpace BackSpace BackSpace 1 2 0 Return; do key $k; done
+check "typing 120 asks the host" expect_msg "asked the host for 120 BPM"
+sleep 4; shot 04b-tempo   # the toolbar shows 120 BPM once the host has it (see the screenshot)
 
 say "== stop =="
 click $STOP_X $STOP_Y; check "Stop asks the host" expect_msg "asked the host to stop"

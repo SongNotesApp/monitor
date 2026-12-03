@@ -1,13 +1,13 @@
 //! The GPUI view: a chromeless window with a title bar, a toolbar (transport, record, export) and a card per source (meter,
-//! latency readout, arm, trim) beside the mix. It draws a [`DeskView`] and sends [`Action`]s; the rules are in
+//! latency readout, arm, a typed trim with − + 0) beside the mix; the tempo is typed too. It draws a [`DeskView`] and sends [`Action`]s; the rules are in
 //! `monitor_core::desk`.
 
 use crate::audio::Audio;
 use gpui::{
-    App, Context, CursorStyle, Div, FocusHandle, Focusable, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement,
-    Render, SharedString, Stateful, Styled, Window, div, prelude::*, px, rgb,
+    App, Context, CursorStyle, Div, FocusHandle, Focusable, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    ParentElement, Render, SharedString, Stateful, Styled, Window, div, prelude::*, px, rgb,
 };
-use monitor_core::desk::{Action, Desk, DeskView, SourceRow};
+use monitor_core::desk::{Action, Desk, DeskView, SourceRow, Typed};
 use std::time::{Duration, Instant};
 
 const BAR: f32 = 32.0;
@@ -211,11 +211,18 @@ impl MonitorView {
                 |this| this.act(Action::Stop),
             ));
             let pos = match t.position {
-                Some((bar, beat)) => format!("bar {bar} · beat {beat} · {:.0} bpm", t.bpm),
-                None if playing => format!("starting · {:.0} bpm", t.bpm),
+                Some((bar, beat)) => format!("bar {bar} · beat {beat}"),
+                None if playing => "starting".to_string(),
                 None => "stopped".to_string(),
             };
-            bar = bar.child(div().w(px(170.0)).text_sm().text_color(rgb(TEXT)).child(pos));
+            bar = bar.child(div().w(px(110.0)).text_sm().text_color(rgb(TEXT)).child(pos)).child(self.typed_field(
+                "tempo",
+                Typed::Tempo,
+                format!("{:.0}", t.bpm),
+                "BPM",
+                v,
+                cx,
+            ));
         }
         let (rec, color) = match &v.recording {
             Some(r) if r.waiting => ("● Waiting for the bar".to_string(), WAIT),
@@ -227,7 +234,45 @@ impl MonitorView {
             .child(div().flex_1().text_sm().text_color(rgb(DIM)).child(v.message.clone().unwrap_or_default()))
     }
 
-    fn source(&self, s: &SourceRow, cx: &mut Context<Self>) -> impl IntoElement {
+    /// A value that takes a typed one: click it, type, Enter applies; Escape or a click elsewhere cancels.
+    fn typed_field(
+        &self,
+        id: impl Into<gpui::ElementId>,
+        f: Typed,
+        value: String,
+        unit: &'static str,
+        v: &DeskView,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let typing = v.typing.as_ref().filter(|(t, _)| *t == f).map(|(_, x)| x.clone());
+        let open = typing.is_some();
+        let mut d = div()
+            .id(id)
+            .flex()
+            .flex_row()
+            .gap_1()
+            .px_1()
+            .rounded_md()
+            .text_sm()
+            .text_color(rgb(TEXT))
+            .cursor(CursorStyle::IBeam)
+            .child(typing.map_or(value, |t| format!("{t}\u{258f}")))
+            .child(div().text_color(rgb(DIM)).child(unit))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                    cx.stop_propagation();
+                    this.act(Action::BeginTyping(f.clone()));
+                    cx.notify();
+                }),
+            );
+        if open {
+            d = d.bg(rgb(0x1d2430)).border_1().border_color(rgb(ON));
+        }
+        d
+    }
+
+    fn source(&self, s: &SourceRow, v: &DeskView, cx: &mut Context<Self>) -> impl IntoElement {
         let (a, b, c, d) = (s.id.clone(), s.id.clone(), s.id.clone(), s.id.clone());
         let link = match &s.link {
             Some((state, delay)) => {
@@ -260,7 +305,14 @@ impl MonitorView {
                 cx,
                 move |this| this.act(Action::Arm(a.clone())),
             ))
-            .child(Self::small(format!("trim {:+.2} ms", s.trim_ms), TEXT))
+            .child(div().flex().flex_row().items_center().gap_1().child(Self::small("trim", DIM)).child(self.typed_field(
+                SharedString::from(format!("trim-{}", s.id)),
+                Typed::Trim(s.id.clone()),
+                format!("{:+.2}", s.trim_ms),
+                "ms",
+                v,
+                cx,
+            )))
             .child(
                 div()
                     .flex()
@@ -286,7 +338,7 @@ impl MonitorView {
             row = row.child(Self::panel("No sources").child(Self::small("Start with --live NAME=LINKFILE:NODE/PORT", DIM)));
         }
         for s in &v.sources {
-            row = row.child(self.source(s, cx));
+            row = row.child(self.source(s, v, cx));
         }
         row.child(
             Self::panel("mix")
@@ -322,6 +374,20 @@ impl Render for MonitorView {
                 }
             }))
             .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, _| this.bar_pressed = false))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                    this.act(Action::CancelTyping);
+                    cx.notify();
+                }),
+            )
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
+                let k = &ev.keystroke;
+                // a typed character as itself ("+" is shift and "="), a named key by its name
+                let key = if k.key.chars().count() == 1 { k.key_char.clone().unwrap_or_else(|| k.key.clone()) } else { k.key.clone() };
+                this.act(Action::TypingKey(key));
+                cx.notify();
+            }))
             .child(self.title_bar(cx))
             .child(self.toolbar(&v, cx))
             .child(div().id("main").flex_1().p_2().overflow_y_scroll().child(self.sources(&v, cx)))

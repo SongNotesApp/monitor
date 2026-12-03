@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+- Every shown value is editable (B). A source's trim takes typing (click, type ms with a sign, Enter; held to ±1000 ms), beside − + 0. The tempo in the toolbar takes typing too, and is sent to the host as `Control::Tempo` (held to 20 to 400 BPM). Escape or a click elsewhere cancels. Core: `Action::{BeginTyping, TypingKey, CancelTyping, TypeValue}`, `Typed::{Trim, Tempo}`, `DeskView::typing`, `MAX_TRIM_MS`, `MIN_BPM`, `MAX_BPM`, `number_text`. Latency and link readouts stay read-only (they are measured). The virtual-display harness checks the typed trim, the cancel and the typed tempo, and reads the window's environment at start.
+
 - The monitor window (`desktop/`, binary `monitor`): sources with meters, latency readouts, arm and trim; Start and Stop for the session; Record on the bar; Export re-aligned.
 
 - Record on a bar: the monitor follows the session transport, can ask the host to start, and starts a take on the next bar. The `take` example records stage apps over the network and checks the take (mix re-render, device-output offsets, trims).

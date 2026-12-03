@@ -2,6 +2,19 @@
 
 Running notes, newest first.
 
+## 2026-12-03: (B) every shown value editable
+
+- What changed:
+  - The trim and the tempo are typed fields. The desk holds the text (`Action::BeginTyping(Typed)`, `TypingKey`, `CancelTyping`, and `TypeValue` for a whole text).
+  - A typed tempo goes to the host as `Control::Tempo`; the host decides, and the toolbar shows what it plans.
+  - The position text no longer repeats the tempo.
+  - Read-only by design: latency records and their quality (reported, measured or estimated), link state and delay, meters, record time.
+- Checked:
+  - `tests/desk.rs` covers the typed tempo (in the transport test) and `a_trim_is_typed_with_a_sign_held_to_range_or_refused`.
+  - `scripts/virtual/run-monitor.sh` passes all its checks, including typing a -3.5 ms trim, a click elsewhere cancelling, and typing 120 BPM (the toolbar showed 120 BPM a bar later).
+  - The window's environment is now read at start (a read taken later came back empty).
+- Still not in CI: `desktop/`. A ready workflow patch is in the session report.
+
 ## 2026-12-03: the monitor window (S1b)
 
 - What changed: `desktop/` holds the GPUI window (binary `monitor`), a thin shell over `monitor_core::desk`, in its own workspace (excluded from the root) like the controller's, because the CI runner lacks GPUI's packages and this box cannot push workflow files. A chromeless window: title bar; a toolbar with Start and Stop (the session transport), bar, beat and tempo, Record (shows "Waiting for the bar", then the time), Export and the message; a card per source (kind and port, meter with clip light, latency record and quality, the link's state and whole delay, Arm, trim −/+ 1 ms and 0) and the mix meter. Arguments: `--live NAME=LINKFILE:NODE/PORT[:device]`, `--transport`, `--register`, `--align`, `--out`. Environment: `MONITOR_AUDIO`, `MONITOR_LOG`, `MONITOR_EXIT_AFTER_MS`.

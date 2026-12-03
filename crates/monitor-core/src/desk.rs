@@ -35,6 +35,39 @@ pub enum Action {
     Record,
     /// Write the last take again with the current trims.
     Export,
+    /// Opens a field for typing, holding its value now.
+    BeginTyping(Typed),
+    /// A key while a field is open: digits, one point and a leading minus or plus type; "backspace", "enter" (apply) and
+    /// "escape" (cancel) do what they say; anything else is ignored.
+    TypingKey(String),
+    /// Leaves the open field unchanged.
+    CancelTyping,
+    /// Sets a field from a whole text.
+    TypeValue(Typed, String),
+}
+
+/// A value the window shows that takes a typed one.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Typed {
+    /// A source's trim, milliseconds (held to ±[`MAX_TRIM_MS`]).
+    Trim(String),
+    /// The session tempo, asked of the host (held to [`MIN_BPM`] to [`MAX_BPM`]).
+    Tempo,
+}
+
+/// The largest typed trim either way, milliseconds.
+pub const MAX_TRIM_MS: f64 = 1000.0;
+/// The slowest tempo the monitor asks for.
+pub const MIN_BPM: f64 = 20.0;
+/// The fastest tempo the monitor asks for.
+pub const MAX_BPM: f64 = 400.0;
+const MAX_TYPED: usize = 8;
+
+/// A number as a typed field shows it: to a hundredth, no trailing zeros.
+pub fn number_text(v: f64) -> String {
+    let s = format!("{:.2}", (v * 100.0).round() / 100.0);
+    let s = s.trim_end_matches('0').trim_end_matches('.');
+    if s == "-0" { "0".into() } else { s.to_string() }
 }
 
 /// The session transport as the desk sees it: the follower (synced elsewhere) and a way to ask the host for a change.
@@ -105,6 +138,8 @@ pub struct DeskView {
     pub last_take: Option<PathBuf>,
     /// The newest message.
     pub message: Option<String>,
+    /// The open field and its text.
+    pub typing: Option<(Typed, String)>,
 }
 
 /// The desk.
@@ -118,6 +153,7 @@ pub struct Desk<Q: Message, R: Message> {
     takes: u32,
     last: Option<PathBuf>,
     message: Option<String>,
+    typing: Option<(Typed, String)>,
 }
 
 fn kind_name(k: SourceKind) -> &'static str {
@@ -142,7 +178,7 @@ impl<Q: Message, R: Message> Desk<Q, R> {
     /// A desk over `session`, writing takes under `out`. `clock` is the clock the follower syncs on; `align_ms` the links'
     /// alignment (0 when off), which a bar's audio arrives after.
     pub fn new(session: MonitorSession<Q, R>, transport: Option<TransportLink>, clock: ClockFn, align_ms: f64, out: PathBuf) -> Self {
-        Desk { session, transport, clock, align_ms, out, takes: 0, last: None, message: None }
+        Desk { session, transport, clock, align_ms, out, takes: 0, last: None, message: None, typing: None }
     }
 
     /// Shows a message.
@@ -218,6 +254,7 @@ impl<Q: Message, R: Message> Desk<Q, R> {
             recording,
             last_take: self.last.clone(),
             message: self.message.clone(),
+            typing: self.typing.clone(),
         }
     }
 
@@ -225,6 +262,54 @@ impl<Q: Message, R: Message> Desk<Q, R> {
     pub fn act(&mut self, a: Action) {
         let rate = f64::from(self.session.sample_rate());
         let result = match a {
+            Action::BeginTyping(f) => {
+                let text = match &f {
+                    Typed::Trim(id) => match self.session.sources().iter().find(|s| &s.id == id) {
+                        Some(s) => number_text(s.trim as f64 * 1000.0 / rate),
+                        None => return self.say(format!("no source {id}")),
+                    },
+                    Typed::Tempo => match self.view().transport {
+                        Some(t) if t.bpm > 0.0 => number_text(t.bpm),
+                        _ => return self.say("no session transport (start with --transport)"),
+                    },
+                };
+                self.typing = Some((f.clone(), text));
+                Ok(format!("Type the {}, Enter to apply, Escape to cancel", if f == Typed::Tempo { "tempo in BPM" } else { "trim in ms" }))
+            }
+            Action::TypingKey(key) => {
+                let Some((f, text)) = self.typing.as_mut() else { return };
+                match key.as_str() {
+                    "escape" => {
+                        self.typing = None;
+                        Ok("unchanged".into())
+                    }
+                    "enter" => {
+                        let (f, text) = (f.clone(), text.clone());
+                        let r = self.type_value(&f, &text);
+                        if r.is_ok() {
+                            self.typing = None;
+                        }
+                        r
+                    }
+                    k => {
+                        match k {
+                            "backspace" => {
+                                text.pop();
+                            }
+                            "." if !text.contains('.') && text.len() < MAX_TYPED => text.push('.'),
+                            "-" | "+" if text.is_empty() && matches!(f, Typed::Trim(_)) => text.push_str(k),
+                            k if k.len() == 1 && k.as_bytes()[0].is_ascii_digit() && text.len() < MAX_TYPED => text.push_str(k),
+                            _ => {}
+                        }
+                        return;
+                    }
+                }
+            }
+            Action::CancelTyping => match self.typing.take() {
+                Some(_) => Ok("unchanged".into()),
+                None => return,
+            },
+            Action::TypeValue(f, text) => self.type_value(&f, &text),
             Action::Arm(id) => {
                 let armed = self.session.sources().iter().find(|s| s.id == id).map(|s| s.armed);
                 match armed {
@@ -255,6 +340,34 @@ impl<Q: Message, R: Message> Desk<Q, R> {
             Action::Export => self.export(),
         };
         self.message = Some(result.unwrap_or_else(|e| e));
+    }
+
+    /// Applies a typed value: held to its range, with a message saying so. Text that is not a number is refused.
+    fn type_value(&mut self, f: &Typed, text: &str) -> Result<String, String> {
+        let t = text.trim().trim_end_matches("ms").trim_end_matches("BPM").trim();
+        let v: f64 = t.parse().ok().filter(|v: &f64| v.is_finite()).ok_or_else(|| format!("'{}' is not a number", text.trim()))?;
+        match f {
+            Typed::Trim(id) => {
+                let ms = v.clamp(-MAX_TRIM_MS, MAX_TRIM_MS);
+                let rate = f64::from(self.session.sample_rate());
+                self.session.set_trim(id, (ms * rate / 1000.0).round() as i64)?;
+                Ok(if ms != v {
+                    format!("{id} trim limited to {} ms (allowed -{MAX_TRIM_MS} to {MAX_TRIM_MS})", number_text(ms))
+                } else {
+                    format!("{id} trim {:+.2} ms", ms)
+                })
+            }
+            Typed::Tempo => {
+                let t = self.transport.as_ref().ok_or("no session transport (start with --transport)")?;
+                let bpm = v.clamp(MIN_BPM, MAX_BPM);
+                (t.send)(Control::Tempo { bpm });
+                Ok(if bpm != v {
+                    format!("asked the host for {} BPM (limited to {MIN_BPM} to {MAX_BPM})", number_text(bpm))
+                } else {
+                    format!("asked the host for {} BPM", number_text(bpm))
+                })
+            }
+        }
     }
 
     fn record(&mut self) -> Result<String, String> {

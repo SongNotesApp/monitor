@@ -1,7 +1,7 @@
 //! The monitor window's rules without a window: arming, trims, takes written to folders, re-aligned export, and the session
 //! transport (Start and Stop go to the host; Record waits for the next bar while rolling).
 use monitor_core::MonitorSession;
-use monitor_core::desk::{Action, Desk, TransportLink};
+use monitor_core::desk::{Action, Desk, MAX_BPM, MAX_TRIM_MS, TransportLink, Typed};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use weirdnet_audio_engine::SinkConfig;
@@ -137,5 +137,45 @@ fn start_and_stop_go_to_the_host_and_record_waits_for_the_next_bar() {
     assert!(d.view().recording.unwrap().waiting);
     d.act(Action::Stop);
     assert_eq!(*sent.lock().unwrap(), [Control::Start, Control::Stop]);
+    // the tempo is typed and asked of the host, held to the range
+    d.act(Action::BeginTyping(Typed::Tempo));
+    assert_eq!(d.view().typing, Some((Typed::Tempo, "120".to_string())));
+    for k in ["backspace", "backspace", "backspace", "9", "6", ".", "5", "-", "enter"] {
+        d.act(Action::TypingKey(k.into()));
+    }
+    assert_eq!(d.view().typing, None);
+    assert_eq!(d.view().message.as_deref(), Some("asked the host for 96.5 BPM"));
+    assert_eq!(sent.lock().unwrap().last(), Some(&Control::Tempo { bpm: 96.5 }));
+    d.act(Action::TypeValue(Typed::Tempo, "900".into()));
+    assert_eq!(sent.lock().unwrap().last(), Some(&Control::Tempo { bpm: MAX_BPM }));
+    assert!(d.view().message.unwrap().contains("limited to 20 to 400"));
+    let _ = std::fs::remove_dir_all(&out);
+}
+
+#[test]
+fn a_trim_is_typed_with_a_sign_held_to_range_or_refused() {
+    let (mut d, mut audio, out) = desk(None, Arc::new(AtomicU64::new(0)));
+    render(&mut audio, &mut d, 4);
+    let trim = |d: &Desk<String, String>| d.view().sources.iter().find(|s| s.id == "dev").unwrap().trim_ms;
+    d.act(Action::BeginTyping(Typed::Trim("dev".into())));
+    assert_eq!(d.view().typing, Some((Typed::Trim("dev".into()), "0".to_string())));
+    for k in ["backspace", "-", "2", ".", "5", "enter"] {
+        d.act(Action::TypingKey(k.into()));
+    }
+    assert_eq!(trim(&d), -2.5);
+    assert_eq!(d.view().message.as_deref(), Some("dev trim -2.50 ms"));
+    d.act(Action::TypeValue(Typed::Trim("dev".into()), "5000 ms".into()));
+    assert_eq!(trim(&d), MAX_TRIM_MS);
+    assert!(d.view().message.unwrap().contains("limited to 1000 ms"));
+    d.act(Action::TypeValue(Typed::Trim("dev".into()), "soon".into()));
+    assert_eq!(trim(&d), MAX_TRIM_MS, "not a number: unchanged");
+    assert_eq!(d.view().message.as_deref(), Some("'soon' is not a number"));
+    d.act(Action::BeginTyping(Typed::Trim("dev".into())));
+    d.act(Action::TypingKey("x".into()));
+    d.act(Action::CancelTyping);
+    assert_eq!((d.view().typing, d.view().message.as_deref()), (None, Some("unchanged")));
+    d.act(Action::BeginTyping(Typed::Tempo));
+    assert!(d.view().message.unwrap().starts_with("no session transport"), "no transport: nothing to type");
+    assert_eq!(d.view().typing, None);
     let _ = std::fs::remove_dir_all(&out);
 }
