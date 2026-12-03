@@ -119,7 +119,7 @@ fn start_and_stop_go_to_the_host_and_record_waits_for_the_next_bar() {
     };
     let (mut d, mut audio, out) = desk(Some(link), clock.clone());
     sync(&host, &follower, 10 * S);
-    assert_eq!(d.view().transport.unwrap().rolling, false);
+    assert!(!d.view().transport.unwrap().rolling);
     d.act(Action::Start);
     assert_eq!(*sent.lock().unwrap(), [Control::Start]);
     sync(&host, &follower, 10 * S);
