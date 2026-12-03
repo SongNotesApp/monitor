@@ -2,6 +2,11 @@
 
 Running notes, newest first.
 
+## 2026-12-03: a ready-to-push CI job for desktop/
+
+- `docs/ci-patch/` holds a patch (and the whole `ci.yml` after it) that adds a `desktop` job: GPUI packages, then `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings` and `cargo build --locked` in `desktop/`. It is not pushed as a workflow because this token has no `workflow` scope; `docs/ci-patch/README.md` says how to apply and push it.
+- The same three commands pass locally in `desktop/`, and the patch applies with `git am` on this commit.
+
 ## 2026-12-03: (B) every shown value editable
 
 - What changed:
