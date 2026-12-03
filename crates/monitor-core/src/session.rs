@@ -2,7 +2,7 @@
 //! listen to, and takes with stems, device outputs and the mix as heard, each with its latency record.
 //!
 //! Every source is a router bus `mon/<id>` (its graph input port) feeding a tap, and stems feed the mix bus `mon/mix`, which
-//! goes to the device and to its own tap. Device outputs and talkback are recorded beside the music but never mixed. Remote
+//! goes to the device (limited at full scale) and to its own tap (not limited, so the mix as heard is the true sum). Device outputs and talkback are recorded beside the music but never mixed. Remote
 //! links come through weirdnet-audio-stream's remote executor, aligned to one whole delay, so sources from different machines
 //! land in the router together.
 //!
@@ -153,7 +153,8 @@ impl<Q: Message, R: Message> MonitorSession<Q, R> {
                 return Err("the monitor is stereo".into());
             }
             r.add_bus(MIX, MIX_OUT).map_err(err)?;
-            r.set_limit(MIX, Some(0.0)).map_err(err)?;
+            // what you hear is limited at full scale; what is recorded is the true sum (float files hold it)
+            r.set_limit(DEVICE, Some(0.0)).map_err(err)?;
             let tap = r.add_tap(MIX_TAP, config.sample_rate as usize * TAP_SECONDS).map_err(err)?;
             r.connect(Route::new(MIX_OUT, DEVICE)).map_err(err)?;
             r.connect(Route::new(MIX_OUT, MIX_TAP)).map_err(err)?;

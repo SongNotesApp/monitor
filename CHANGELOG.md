@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+- Record on a bar: the monitor follows the session transport, can ask the host to start, and starts a take on the next bar. The `take` example records stage apps over the network and checks the take (mix re-render, device-output offsets, trims).
+
 - The monitor on a router: sources from stage apps (remote or local) with meters, a mix to listen to, and takes with stems, device outputs and the mix as heard, latency records, trims and re-aligned export.
 
 - Talkback (C6): a talkback stream is a `Talkback` source that starts disarmed and is never in the mix; hearing one needs `mic.listen`, arming it needs `mic.record` (the speaker's consent), and a take with an armed voice checks `mic.record` again. songnotes 0.9, audio-record 0.2.

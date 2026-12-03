@@ -2,6 +2,17 @@
 
 Running notes, newest first.
 
+## 2026-12-03: the session clock and the headless S1b check
+
+- What changed: `monitor_core::clock::next_bar_frame` (the mix frame where the next bar's audio arrives: the plan's bar on session time, put on this clock by the follower's offset, plus the alignment delay) and `bars_frames`. The mix tap is no longer limited; the limiter is on the device route only, so the mix as heard is the true sum and listening stays at full scale or below. New example `take`: hears stage apps over the network, follows a weirdnet-songnotes transport host and asks it to start (`transport.control`), records N bars from the next bar, writes the take (raw, `manifest.json`, `mix.wav`, `aligned/`), and checks it; `--trim` re-aligns into `trimmed/`.
+- Proof (one machine, four processes: a metronome transport host that waits, drum machines `route_link send --name dm1` and `--name dm2 --device-latency 1024` following it, and `take --start --bars 8 --pair dm2:dm1 --trim dm2=48`; three runs):
+  - The monitor started the session; the take started on the next bar, 1.08 s ahead; 19.28 s, no gaps, all three sources starting on the same frame.
+  - The mix re-rendered from the stems equals the mix as heard exactly (0 difference; heard peak 1.05, above full scale, kept in the float file).
+  - dm1's 63 or 64 hits against the 16th-note grid counted from the take's start: median +1.77 and +1.52 ms (10th to 90th percentile within +1.42 to +2.06).
+  - dm2 (the simulated device) measured 1021 and 1030 frames late against a 1024-frame latency record; aligned, −3 and +6 frames (−0.06 and +0.12 ms) apart. A 48-frame trim moved it by 48 frames in the re-aligned export.
+- Checks: `clock` unit test (bar before and after the start, offset and delay, stopped); fmt, clippy `-D warnings`, `cargo test --workspace`.
+- Not tested: two machines; a real device-output tap (the latency here is simulated by the sender).
+
 ## 2026-12-03: the monitor on a router (S1b, core)
 
 - What changed: `monitor_core::session::MonitorSession` on a weirdnet-audio-engine 0.5 router. Each source is a bus `mon/<id>` (its graph input) with a tap; stems feed the mix bus `mon/mix` (limited at 0 dBFS) to the device and its own tap; device outputs and talkback are recorded but never mixed (talkback starts disarmed). Sources are remote links (weirdnet-audio-stream 0.3 remote executor, aligned to one whole delay) or local renders. A take (`record`, or `record_from` a frame such as the next bar) has each armed source with its latency record and trim, plus the mix as heard (`heard`); `set_trim` re-aligns the last take for export (weirdnet-audio-record's `write` and `export_aligned`). Positions are mix-tap frames; a source tap's start is learned when the taps are drained, the mix first. Deps: weirdnet-audio-stream 0.3, weirdnet-songnotes 0.10, weirdnet-audio-engine 0.5.
