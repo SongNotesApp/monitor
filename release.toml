@@ -1,0 +1,59 @@
+# SongNotes monitor release config for weirdnet-release (scripts/weirdnet-release/run).
+# Nothing is released: the suite is pre-shareable (M1), and no app release is planned yet.
+#
+# CARGO_TARGET_DIR is not set here (no host paths): export it to a scratch directory outside the checkout first.
+helpers = "0.5.1"
+project = "monitor"
+require_message = true
+tag_message = "{tag}: {title}"
+
+[[files]]
+kind = "cargo-workspace"
+path = "Cargo.toml"
+primary = true
+
+[[files]]
+kind = "cargo-lock"
+paths = ["Cargo.lock"]
+
+[changelog]
+path = "CHANGELOG.md"
+first_message_is_title = true
+
+[checks]
+commands = [
+  "cargo fmt --all --check",
+  "cargo clippy --locked --workspace --all-targets -- -D warnings",
+  "cargo test -q --locked --workspace",
+]
+
+[crates]
+publish = []                    # app crates are publish = false
+
+[[platforms]]
+os = "linux"
+opt_out = "no build is packaged yet: the suite is pre-shareable and no app release is planned"
+
+[[platforms]]
+os = "android"
+opt_out = "no build is packaged yet: the suite is pre-shareable and no app release is planned"
+
+[[platforms]]
+os = "macos"
+opt_out = "not until the project reaches a shareable state (Michael, 2 Dec 2026)"
+
+[[platforms]]
+os = "windows"
+opt_out = "not until the project reaches a shareable state (Michael, 2 Dec 2026)"
+
+[[platforms]]
+os = "ios"
+opt_out = "not until the project reaches a shareable state (Michael, 2 Dec 2026)"
+
+[[platforms]]
+os = "freebsd"
+opt_out = "not until the project reaches a shareable state (Michael, 2 Dec 2026)"
+
+[[platforms]]
+os = "openbsd"
+opt_out = "not until the project reaches a shareable state (Michael, 2 Dec 2026)"

@@ -1,0 +1,9 @@
+//! The monitor's behaviour, with no UI: a meter per source and a take recorder over
+//! weirdnet-audio-record.
+#![forbid(unsafe_code)]
+
+pub mod meter;
+pub mod recorder;
+
+pub use meter::{Level, Meter};
+pub use recorder::{Monitor, SourceState};

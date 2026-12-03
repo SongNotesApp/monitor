@@ -1,0 +1,27 @@
+[workspace]
+resolver = "3"
+members = ["crates/monitor-core"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.99"
+license = "BSD-3-Clause"
+authors = ["Weird Brains LLC"]
+repository = "https://github.com/SongNotesApp/monitor"
+publish = false
+
+[workspace.dependencies]
+monitor-core = { path = "crates/monitor-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+weirdnet-audio-record = "0.1"
+weirdnet-audio-stream = "0.1"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
