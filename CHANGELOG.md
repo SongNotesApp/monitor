@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+- The monitor window (`desktop/`, binary `monitor`): sources with meters, latency readouts, arm and trim; Start and Stop for the session; Record on the bar; Export re-aligned.
+
 - Record on a bar: the monitor follows the session transport, can ask the host to start, and starts a take on the next bar. The `take` example records stage apps over the network and checks the take (mix re-render, device-output offsets, trims).
 
 - The monitor on a router: sources from stage apps (remote or local) with meters, a mix to listen to, and takes with stems, device outputs and the mix as heard, latency records, trims and re-aligned export.

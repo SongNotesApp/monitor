@@ -1,0 +1,43 @@
+# SongNotes monitor: the GPUI desktop shell, a thin layer over monitor-core. Its own workspace so the root workspace (and its CI)
+# builds without GPUI's system packages; see README.md.
+[package]
+name = "monitor-desktop"
+description = "SongNotes monitor: GPUI desktop shell (thin layer over monitor-core)."
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.99"
+license = "BSD-3-Clause"
+authors = ["Weird Brains LLC"]
+repository = "https://github.com/SongNotesApp/monitor"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "monitor"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+
+[dependencies]
+monitor-core = { path = "../crates/monitor-core" }
+weirdnet-audio-engine = { version = "0.5", features = ["route", "cpal", "pipewire"] }
+weirdnet-audio-record = "0.2"
+weirdnet-audio-route = "0.1"
+weirdnet-audio-stream = { version = "0.3", features = ["route"] }
+weirdnet-net = "0.8.2"
+weirdnet-service = "0.1"
+weirdnet-songnotes = "0.10"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "sync", "time"] }
+# the same Zed revision as the drum machine
+gpui = { git = "https://github.com/zed-industries/zed", rev = "703b5ac3f4ffe1e87a073123ae56e22f72f095c4" }
+gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "703b5ac3f4ffe1e87a073123ae56e22f72f095c4", features = ["font-kit", "wayland", "x11"] }
+
+# See vendor/README.md: one exact wasm-only pin relaxed so GPUI and weirdnet-net share a lock file.
+[patch.crates-io]
+libp2p-swarm = { path = "vendor/libp2p-swarm" }

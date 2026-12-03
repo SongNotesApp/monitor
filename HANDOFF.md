@@ -2,6 +2,13 @@
 
 Running notes, newest first.
 
+## 2026-12-03: the monitor window (S1b)
+
+- What changed: `desktop/` holds the GPUI window (binary `monitor`), a thin shell over `monitor_core::desk`, in its own workspace (excluded from the root) like the controller's, because the CI runner lacks GPUI's packages and this box cannot push workflow files. A chromeless window: title bar; a toolbar with Start and Stop (the session transport), bar, beat and tempo, Record (shows "Waiting for the bar", then the time), Export and the message; a card per source (kind and port, meter with clip light, latency record and quality, the link's state and whole delay, Arm, trim −/+ 1 ms and 0) and the mix meter. Arguments: `--live NAME=LINKFILE:NODE/PORT[:device]`, `--transport`, `--register`, `--align`, `--out`. Environment: `MONITOR_AUDIO`, `MONITOR_LOG`, `MONITOR_EXIT_AFTER_MS`.
+- Checked in a private virtual display (`scripts/virtual/run-monitor.sh`: xvfb, openbox, a private PipeWire null sink, `env -i`; the window's environment showed `DISPLAY=:99` and the private runtime dir): with a waiting metronome host and two drum machines (dm2 a simulated device with 1024 frames), silent before Start (peak 0), sounding after (peak 32767); dm2 disarmed and armed; Record waited for the next bar (1.02 s) and the second press wrote `take-1` (three raw sources, `mix.wav`, `manifest.json`, `aligned/`); two trim presses read +2.00 ms and Export rewrote the manifest with trim 96; Stop silenced the session (peak 0). All 21 checks passed.
+- Checks: root fmt, clippy, tests; `desktop/` fmt, clippy, release build.
+- Not tested: Wayland (X11 in the virtual display only), a real sound card, two machines.
+
 ## 2026-12-03: the desk (the window's rules)
 
 - What changed: `monitor_core::desk::Desk` over the session: `view()` gives sources (kind, meter, clip, armed, latency record in ms with its quality, the link's state and whole delay, trim in ms), the mix meter, the transport (rolling, tempo, bar and beat), the running take (waiting for its bar, seconds) and the last take's folder. `act()` takes Arm, Trim (ms), ResetTrim, Start and Stop (sent to the host through a `TransportLink`), Record (on the next bar while rolling, else at once; again to stop and write `take-N` with `aligned/`) and Export (the last take again with the current trims).

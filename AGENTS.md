@@ -13,4 +13,6 @@ monitor rules.
 - Use published `weirdnet-*` crates as they are. Never modify a `weirdnet-*` crate from this repo; change it in its own repo and release it.
 - On the dev box build with `CARGO_TARGET_DIR` on a scratch disk and clean `target/` afterwards.
 - Before committing: `cargo fmt --check`, `cargo build`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`.
+  When `desktop/` changed, also `cd desktop && cargo fmt --check && cargo clippy --all-targets -- -D warnings` (it is its own workspace and CI
+  does not build it yet; see `desktop/README.md`), and run `scripts/virtual/run-monitor.sh` for anything the window does.
 - Keep `HANDOFF.md` current: a dated entry for each finished part, newest first, in the same push.
