@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$(pwd)
-ver=$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' Cargo.toml | head -1)
+ver=$(awk '/^\[workspace.package\]/{f=1;next} /^\[/{f=0} f && $1=="version"{gsub(/"/,"",$3);print $3;exit}' Cargo.toml)
 [ -n "$ver" ] || { echo "no workspace version in Cargo.toml" >&2; exit 1; }
 t=aarch64-apple-darwin
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$root/target}
