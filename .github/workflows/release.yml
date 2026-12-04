@@ -42,8 +42,8 @@ jobs:
           paths=$(strings -a ./monitor-*/bin/songnotes-monitor | grep -oE '/(Users/runner|private/var/folders|Volumes)[A-Za-z0-9_./-]*' | sort -u || true)
           # GPUI's build embeds its compiled shaders.metallib, which records its build-dir paths (from the gpui_apple
           # dependency); that is reported as a warning, any other runner path fails the job.
-          if grep -q 'gpui_apple-' <<<"$paths"; then echo "::warning::GPUI's embedded shaders.metallib records its build path"; fi
-          others=$(grep -v 'gpui_apple-' <<<"$paths" || true)
+          if grep -q 'gpui_apple[-/]' <<<"$paths"; then echo "::warning::GPUI's embedded shaders.metallib records its build path"; fi
+          others=$(grep -v 'gpui_apple[-/]' <<<"$paths" || true)
           if [ -n "$others" ]; then echo "$others" | head -20; echo "::error::a runner path is in the binary"; exit 1; fi
       - name: Unsigned notice
         run: echo "::notice::The macOS app is ad-hoc signed, not Developer ID signed or notarized (no Apple credentials)."

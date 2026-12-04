@@ -33,7 +33,7 @@ if ($env:WINDOWS_SIGN_PFX) {
 $out = & (Join-Path $stage "songnotes-monitor.exe") --version | Out-String
 Write-Host $out
 if (-not $out.Contains($ver)) { throw "--version does not report $ver" }
-Copy-Item (Join-Path $stage "songnotes-monitor.exe") "dist$name.exe" -Force
-Remove-Item "dist$name.zip" -ErrorAction SilentlyContinue
-Compress-Archive -Path $stage -DestinationPath "dist$name.zip"
+Copy-Item (Join-Path $stage "songnotes-monitor.exe") "dist\$name.exe" -Force
+Remove-Item "dist\$name.zip" -ErrorAction SilentlyContinue
+Compress-Archive -Path $stage -DestinationPath "dist\$name.zip"
 Get-ChildItem dist | Format-Table Name, Length
