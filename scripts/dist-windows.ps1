@@ -12,6 +12,9 @@ $ver = $m.Groups[1].Value
 $t = "x86_64-pc-windows-msvc"
 $env:CARGO_TARGET_DIR = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $root "target" }
 $env:RUSTFLAGS = "$env:RUSTFLAGS --remap-path-prefix=$root=C:\build\monitor --remap-path-prefix=$env:USERPROFILE=C:\Users\user"
+# C code in dependencies (aws-lc) records its source path in assertions: have cl.exe trim the build prefixes.
+$cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
+$env:CFLAGS = "$env:CFLAGS /d1trimfile:$root\ /d1trimfile:$cargoHome\ /d1trimfile:$env:USERPROFILE\"
 cargo build --release --locked --manifest-path desktop/Cargo.toml --target $t
 if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 $name = "monitor-$ver-$t"
