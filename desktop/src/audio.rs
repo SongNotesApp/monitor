@@ -47,7 +47,10 @@ pub fn start(output: Output) -> Result<(RouterControl, Audio), String> {
     let mut sink = match output {
         Output::None => None,
         Output::Default => Some(CpalSink::new()),
+        #[cfg(target_os = "linux")]
         Output::PipeWire => Some(CpalSink::pipewire().map_err(|e| e.to_string())?),
+        #[cfg(not(target_os = "linux"))]
+        Output::PipeWire => Some(CpalSink::new()),
     };
     let mut config = match &sink {
         Some(s) => s.default_config().map_err(|e| e.to_string())?,
