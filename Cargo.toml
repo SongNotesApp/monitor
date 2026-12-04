@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/monitor-core"]
+members = ["crates/monitor-core", "vendor/songnotes-theme"]
 exclude = ["desktop"]
 
 [workspace.package]

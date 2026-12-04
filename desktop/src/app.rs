@@ -4,25 +4,38 @@
 
 use crate::audio::Audio;
 use gpui::{
-    App, Context, CursorStyle, Div, FocusHandle, Focusable, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
-    ParentElement, Render, SharedString, Stateful, Styled, Window, div, prelude::*, px, rgb,
+    App, Context, CursorStyle, Div, FocusHandle, Focusable, Image, ImageFormat, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, ParentElement, Render, SharedString, Stateful, Styled, Window, div, img, prelude::*, px, rgb,
 };
 use monitor_core::desk::{Action, Desk, DeskView, SourceRow, Typed};
+use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 
+/// The logo slot (`branding/icon.svg` at the repo root), drawn at the start of the title bar. See `branding/README.md`.
+fn logo() -> Arc<Image> {
+    static LOGO: LazyLock<Arc<Image>> =
+        LazyLock::new(|| Arc::new(Image::from_bytes(ImageFormat::Svg, include_bytes!("../../branding/icon.svg").to_vec())));
+    LOGO.clone()
+}
+
 const BAR: f32 = 32.0;
-const BG: u32 = 0x16181d;
-const BAR_BG: u32 = 0x20232a;
-const PANEL: u32 = 0x1c1f26;
-const BUTTON: u32 = 0x2b303b;
-const TEXT: u32 = 0xd8dbe2;
-const DIM: u32 = 0x8a909c;
-const ON: u32 = 0x3d7be0;
-const REC: u32 = 0xd03838;
-const WAIT: u32 = 0xc0a040;
-const METER: u32 = 0x40b060;
-const CLIP: u32 = 0xd03838;
-const LIVE: u32 = 0x40b060;
+// The colours are the shared SongNotes theme tokens (vendor/songnotes-theme), named here for what they do in this window.
+use songnotes_theme as theme;
+const BG: u32 = theme::INK;
+const BAR_BG: u32 = theme::BAR;
+const PANEL: u32 = theme::PANEL;
+const BUTTON: u32 = theme::SURFACE;
+const HOVER: u32 = theme::SURFACE_HI;
+const TEXT: u32 = theme::TEXT;
+const DIM: u32 = theme::TEXT_DIM;
+const ON: u32 = theme::ACCENT_ON;
+const REC: u32 = theme::REC;
+const WAIT: u32 = theme::WARN;
+const METER: u32 = theme::JADE;
+const CLIP: u32 = theme::MAGENTA;
+const LIVE: u32 = theme::JADE;
+const FIELD: u32 = theme::FIELD;
+const FOCUS: u32 = theme::PLAYHEAD;
 
 /// Whether the session runs under a tiling window manager (only close is drawn then; the manager owns size and place).
 pub fn tiling_detected(get: impl Fn(&str) -> Option<String>) -> bool {
@@ -111,7 +124,7 @@ impl MonitorView {
             .rounded_md()
             .text_sm()
             .bg(rgb(color.unwrap_or(BUTTON)))
-            .text_color(rgb(TEXT))
+            .text_color(rgb(color.map_or(TEXT, theme::text_on)))
             .hover(|s| s.opacity(0.85))
             .cursor(CursorStyle::PointingHand)
             .on_mouse_down(
@@ -134,7 +147,7 @@ impl MonitorView {
             .items_center()
             .justify_center()
             .text_color(rgb(TEXT))
-            .hover(|s| s.bg(rgb(0x3a3f4b)))
+            .hover(|s| s.bg(rgb(HOVER)))
             .cursor(CursorStyle::PointingHand)
             .on_mouse_down(
                 MouseButton::Left,
@@ -191,7 +204,8 @@ impl MonitorView {
                 }),
             )
             .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, _| this.bar_pressed = false))
-            .child(div().flex_1().pl(px(12.0)).text_color(rgb(DIM)).child("SongNotes monitor"));
+            .child(img(logo()).flex_none().ml(px(8.0)).size(px(18.0)))
+            .child(div().flex_1().pl(px(8.0)).text_color(rgb(DIM)).child("SongNotes monitor"));
         if !self.tiling {
             bar = bar.child(self.control("–", cx, |w, _| w.minimize_window()));
             bar = bar.child(self.control("□", cx, |w, _| w.zoom_window()));
@@ -267,7 +281,7 @@ impl MonitorView {
                 }),
             );
         if open {
-            d = d.bg(rgb(0x1d2430)).border_1().border_color(rgb(ON));
+            d = d.bg(rgb(FIELD)).border_1().border_color(rgb(FOCUS));
         }
         d
     }

@@ -33,6 +33,8 @@ weirdnet-audio-stream = { version = "0.3", features = ["route"] }
 weirdnet-net = "0.8.2"
 weirdnet-service = "0.1"
 weirdnet-songnotes = "0.10"
+# the shared SongNotes theme tokens (a copy from the drum machine repo, see vendor/songnotes-theme/README.md)
+songnotes-theme = { path = "../vendor/songnotes-theme" }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "sync", "time"] }
 # the same Zed revision as the drum machine
 gpui = { git = "https://github.com/zed-industries/zed", rev = "703b5ac3f4ffe1e87a073123ae56e22f72f095c4" }

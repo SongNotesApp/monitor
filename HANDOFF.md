@@ -2,6 +2,12 @@
 
 Running notes, newest first.
 
+## 2026-12-03: the SongNotes theme
+
+- `vendor/songnotes-theme` is a copy of the drum machine's `crates/songnotes-theme` (do not edit it here: change it there and run its `scripts/theme/sync.sh ../monitor`). It is a root workspace member, so its contrast tests run in CI; `desktop/` depends on it by path.
+- `desktop/src/app.rs`: the named colours now point at tokens (`theme::INK`, `ACCENT_ON`, `REC`, `JADE`, `WARN`, …), on buttons take `theme::text_on` (ink on magenta and yellow), the open field has the jade focus border. The title bar draws `branding/icon.svg` (GPUI `img`, 18 px) before the title.
+- Checked: fmt, clippy and tests at the root and in `desktop/`; the virtual-display run passes every check, screenshots in `~/logs/theme/monitor`.
+
 ## 2026-12-03: a ready-to-push CI job for desktop/
 
 - `docs/ci-patch/` holds a patch (and the whole `ci.yml` after it) that adds a `desktop` job: GPUI packages, then `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings` and `cargo build --locked` in `desktop/`. It is not pushed as a workflow because this token has no `workflow` scope; `docs/ci-patch/README.md` says how to apply and push it.

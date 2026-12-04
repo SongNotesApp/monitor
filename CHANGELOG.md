@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+- The SongNotes theme. The window takes its colours from the shared tokens (`vendor/songnotes-theme`, an identical copy of the drum machine's `songnotes-theme` crate with its contrast tests, written by the drum machine's `scripts/theme/sync.sh`): near-black ink, cobalt for what is on, hot magenta for recording, electric yellow for picked ports and warnings, jade meters and live links, ink text on the bright fills. Nothing moved and nothing behaves differently. The title bar draws the logo slot, `branding/icon.svg` (a working loop-ring-and-note logo until Michael picks one).
+
 - Every shown value is editable (B). A source's trim takes typing (click, type ms with a sign, Enter; held to ±1000 ms), beside − + 0. The tempo in the toolbar takes typing too, and is sent to the host as `Control::Tempo` (held to 20 to 400 BPM). Escape or a click elsewhere cancels. Core: `Action::{BeginTyping, TypingKey, CancelTyping, TypeValue}`, `Typed::{Trim, Tempo}`, `DeskView::typing`, `MAX_TRIM_MS`, `MIN_BPM`, `MAX_BPM`, `number_text`. Latency and link readouts stay read-only (they are measured). The virtual-display harness checks the typed trim, the cancel and the typed tempo, and reads the window's environment at start.
 
 - The monitor window (`desktop/`, binary `monitor`): sources with meters, latency readouts, arm and trim; Start and Stop for the session; Record on the bar; Export re-aligned.

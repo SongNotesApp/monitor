@@ -1,0 +1,11 @@
+[package]
+name = "songnotes-theme"
+description = "SongNotes look: the colour, size and spacing tokens every SongNotes app uses, with their contrast checks. No dependencies."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "BSD-3-Clause"
+authors = ["Weird Brains LLC"]
+publish = false
+
+[dependencies]
