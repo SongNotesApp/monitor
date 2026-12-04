@@ -7,7 +7,7 @@ key=E05FF9A93D096A3B2EC58E59EBB13A175E6D2B42
 command -v gpg >/dev/null || { echo "gpg not found" >&2; exit 1; }
 gpg --list-secret-keys "$key" >/dev/null 2>&1 || { echo "the signing key is not on this machine" >&2; exit 1; }
 n=0
-for f in dist/*.pkg.tar.zst dist/*.deb dist/*.rpm dist/*.tar.gz dist/*.zip; do
+for f in dist/*.pkg.tar.zst dist/*.deb dist/*.rpm dist/*.tar.gz dist/*.zip dist/*.dmg dist/*.exe; do
   [ -f "$f" ] || continue
   [ -s "$f.sig" ] && continue
   gpg --batch --yes --detach-sign --local-user "$key" -o "$f.sig" "$f"

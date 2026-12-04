@@ -1,0 +1,91 @@
+# Release builds the shared release process does not make on the build machine: Windows (x86_64) and macOS (Apple
+# Silicon), natively on GitHub-hosted runners, on v* tags and by hand. The Linux packages and Android apks are built
+# elsewhere (docs/packaging.md). It only builds and uploads workflow artifacts; the GitHub release is made afterwards with
+# scripts/weirdnet-release/run github VERSION from the downloaded artifacts. Nothing is code-signed here (the macOS app
+# is ad-hoc signed) until the signing credentials exist: see docs/packaging.md.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag or branch to build"
+        required: false
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # gpui is a git dependency on the zed repo.
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-macos
+          workspaces: desktop
+      - run: brew install librsvg
+      - run: scripts/dist-macos.sh
+      - name: The binary starts, and no runner path is in it
+        run: |
+          cd "$RUNNER_TEMP" && tar -xzf "$GITHUB_WORKSPACE"/dist/monitor-*-aarch64-apple-darwin.tar.gz
+          ./monitor-*/bin/songnotes-monitor --version
+          paths=$(strings -a ./monitor-*/bin/songnotes-monitor | grep -E '/Users/runner|/private/var/folders|/Volumes/' | sort -u || true)
+          # GPUI's build embeds its compiled shaders.metallib, which records the metallib command and its build-dir
+          # paths (from the gpui dependency); that is reported as a warning, any other runner path fails the job.
+          if grep -q 'gpui_apple/[0-9a-f]*/out' <<<"$paths"; then echo "::warning::GPUI's embedded shaders.metallib records its build path"; fi
+          if grep -v 'gpui_apple/[0-9a-f]*/out' <<<"$paths" | head -20 | grep .; then echo "::error::a runner path is in the binary"; exit 1; fi
+      - name: Unsigned notice
+        run: echo "::notice::The macOS app is ad-hoc signed, not Developer ID signed or notarized (no Apple credentials)."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monitor-macos-aarch64
+          path: |
+            dist/*.zip
+            dist/*.dmg
+            dist/*.tar.gz
+          if-no-files-found: error
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-windows
+          workspaces: desktop
+      - run: ./scripts/dist-windows.ps1
+        shell: pwsh
+      - name: No runner path is in the exe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $runner = @([regex]::Escape($env:GITHUB_WORKSPACE), [regex]::Escape($env:USERPROFILE), "runneradmin") -join "|"
+          foreach ($exe in Get-ChildItem dist\monitor-*.exe) {
+            $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe.FullName))
+            $hits = [regex]::Matches($text, "[ -~]*(?:$runner)[ -~]*", "IgnoreCase") | ForEach-Object { $_.Value } | Sort-Object -Unique
+            if ($hits) { $hits | Select-Object -First 20 | ForEach-Object { Write-Host $_ }; throw "a runner path is in $($exe.Name)" }
+          }
+      - name: Unsigned notice
+        shell: pwsh
+        run: Write-Host "::notice::The Windows exe is not Authenticode signed (no signing certificate)."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monitor-windows-x86_64
+          path: |
+            dist/*.zip
+            dist/*.exe
+          if-no-files-found: error

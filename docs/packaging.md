@@ -17,6 +17,12 @@ Packages: `songnotes-monitor` (desktop entry and icons) and `songnotes-monitor-s
 Every binary is smoke-tested with `--version` in each package. Build paths are remapped, so no build-machine path ends up in the binary.
 
 
+## Windows and macOS
+
+Built natively on GitHub-hosted runners by the Release workflow (`.github/workflows/release.yml`, on `v*` tags): `scripts/dist-windows.ps1` (`windows-2022`) makes `monitor-VERSION-x86_64-pc-windows-msvc.zip` and the standalone `.exe`; `scripts/dist-macos.sh` (`macos-15`, Apple Silicon only) makes `monitor-VERSION-aarch64-apple-darwin.zip`, `.dmg` and `.tar.gz` with an app bundle. Each job runs the binary with `--version` and checks that no runner path is in it. Download the artifacts into `dist/` (`gh run download RUN -D dist/`, then flatten) before `run github`.
+
+Signing: the Windows exe and the macOS app are not Authenticode or Developer ID signed. Signing needs a Windows code-signing certificate (`WINDOWS_SIGN_PFX` and `WINDOWS_SIGN_PASSWORD` for `scripts/dist-windows.ps1`) and, for macOS, an Apple Developer ID Application certificate in the keychain (`MACOS_SIGN_IDENTITY` for `scripts/dist-macos.sh`) plus App Store Connect API credentials for notarization (`xcrun notarytool`). Without them the macOS app is ad-hoc signed and the Windows exe is unsigned. No WiX installer is made (Windows ships a zip and a standalone exe).
+
 ## Release
 
 ```sh

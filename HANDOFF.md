@@ -2,6 +2,12 @@
 
 Running notes, newest first.
 
+## 2026-12-04: Windows and macOS builds
+
+- What changed: the desktop window now builds and draws without a system title bar on Windows (x86_64) and macOS (Apple Silicon), with its own window controls (upper right on Windows, upper left on macOS; the system traffic lights are moved off the window). PipeWire stays Linux only. New `scripts/dist-windows.ps1`, `scripts/dist-macos.sh` and the Release workflow (`windows-2022` and `macos-15` runners) make the zip, exe, dmg and tar.gz; `release.toml` lists them. Release is 1.0.1 because 1.0.0 was tagged before this work.
+- Checked: macOS aarch64 `cargo check` on a real Mac build host, Windows `cargo check` for the gnu target on Linux, fmt, clippy `-D warnings`. Not tested: the window on real Windows or macOS (title bar drag, controls, hidden traffic lights); only the release workflow's `--version` smoke runs there.
+- Not done: no Authenticode or Developer ID signing and no notarization (no credentials; docs/packaging.md lists what is needed), no WiX installer, no Windows arm64.
+
 ## 2026-12-04: release packaging for 1.0.0
 
 - Linux packaging: `scripts/dist-linux.sh`, `dist-linux-container.sh`, `package-smoke.sh`, `sign-dist.sh` and `post-release.sh`, nfpm configs and the desktop entry in `packaging/`, the Arch recipe in `packaging/arch`.

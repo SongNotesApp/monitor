@@ -11,6 +11,8 @@
 //! Environment: `MONITOR_AUDIO` is `pipewire`, `none` (no device: the router runs on its own clock, silent) or unset (the
 //! default device); `MONITOR_LOG` prints each message the window shows; `MONITOR_EXIT_AFTER_MS` quits after that long.
 
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod app;
 mod audio;
 mod x11_chromeless;
