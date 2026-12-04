@@ -4644,6 +4644,7 @@ dependencies = [
  "weirdnet-net",
  "weirdnet-service",
  "weirdnet-songnotes",
+ "x11rb",
 ]
 
 [[package]]

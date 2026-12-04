@@ -13,6 +13,7 @@
 
 mod app;
 mod audio;
+mod x11_chromeless;
 
 use gpui::{App, Bounds, Focusable, WindowBounds, WindowDecorations, WindowOptions, prelude::*, px, size};
 use monitor_core::MonitorSession;

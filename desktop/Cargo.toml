@@ -43,3 +43,6 @@ gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "703b5ac3
 # See vendor/README.md: one exact wasm-only pin relaxed so GPUI and weirdnet-net share a lock file.
 [patch.crates-io]
 libp2p-swarm = { path = "vendor/libp2p-swarm" }
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+x11rb = "0.13"

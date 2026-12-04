@@ -17,7 +17,7 @@ for _ in $(seq 50); do [ -s "$t/tl" ] && break; sleep 0.1; done
 "$ex/route_link" send --name dm1 --link "$t/dm1-link" --allow "$t/allow" --transport "$t/tl" --seconds 300 >"$out/dm1.log" 2>&1 & d1=$!
 "$ex/route_link" send --name dm2 --device-latency 1024 --link "$t/dm2-link" --allow "$t/allow" --transport "$t/tl" --seconds 300 >"$out/dm2.log" 2>&1 & d2=$!
 for _ in $(seq 50); do [ -s "$t/dm1-link" ] && [ -s "$t/dm2-link" ] && break; sleep 0.2; done
-openbox >"$out/wm.log" 2>&1 & wm=$!
+openbox --config-file "$(dirname "$0")/openbox-rc.xml" >"$out/wm.log" 2>&1 & wm=$!
 sleep 1
 MONITOR_AUDIO=pipewire MONITOR_LOG=1 MONITOR_EXIT_AFTER_MS=120000 "$bin" --transport "$t/tl" --live dm1="$t/dm1-link:dm1/out" \
   --live dm2="$t/dm2-link:dm2/out:device" --register "$t/allow" --align 80 --out "$out/takes" >>"$log" 2>&1 &

@@ -83,12 +83,18 @@ impl MonitorView {
 
     /// Ticks the desk and redraws about thirty times a second.
     pub fn start(&mut self, cx: &mut Context<Self>) {
+        crate::x11_chromeless::apply();
         let began = Instant::now();
         cx.spawn(async move |this, cx| {
+            let mut n = 0u32;
             loop {
                 cx.background_executor().timer(Duration::from_millis(33)).await;
+                n = n.wrapping_add(1);
                 let quit = this
                     .update(cx, |this, cx| {
+                        if n <= 3 {
+                            crate::x11_chromeless::apply();
+                        }
                         this.desk.tick();
                         cx.notify();
                         this.exit_after.is_some_and(|ms| began.elapsed() >= Duration::from_millis(ms))

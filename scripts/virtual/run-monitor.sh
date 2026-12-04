@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs the monitor window in a virtual X server only, never on the live desktop: env -i, a private XDG_RUNTIME_DIR, no inherited
-# DISPLAY or WAYLAND_DISPLAY, a private PipeWire with a null sink (nothing audible), openbox as the window manager. Beside it: a
+# DISPLAY or WAYLAND_DISPLAY, a private PipeWire with a null sink (nothing audible), openbox as the window manager (scripts/virtual/openbox-rc.xml, no window frames). Beside it: a
 # weirdnet-songnotes metronome hosting the session transport (waiting to be started) and two drum machines following it
 # (`route_link send --name dm1`, and `--name dm2 --device-latency 1024` as a device output). The window starts the session,
 # records a take on the bar, trims, re-exports and stops.
