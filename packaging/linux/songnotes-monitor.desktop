@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SongNotes Monitor
+Comment=Watch session inputs and meters, and record takes
+Exec=songnotes-monitor
+Icon=songnotes-monitor
+Terminal=false
+Categories=AudioVideo;Audio;Recorder;
+StartupWMClass=org.songnotes.monitor

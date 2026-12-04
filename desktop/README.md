@@ -1,7 +1,7 @@
 # SongNotes monitor: desktop window
 
 The GPUI shell over `monitor-core` (`monitor_core::desk` holds the state and the rules; this crate only draws them and
-forwards clicks). Linux only for now (Wayland and X11).
+forwards clicks). Linux only (Wayland and X11).
 
 ```sh
 cargo build --manifest-path desktop/Cargo.toml

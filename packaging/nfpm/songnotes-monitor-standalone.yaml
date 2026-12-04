@@ -1,0 +1,31 @@
+# nfpm config for the `songnotes-monitor-standalone` package, used by scripts/dist-linux.sh, which sets SONGNOTES_MONITOR_VERSION,
+# SONGNOTES_MONITOR_ARCH (amd64 or arm64) and SONGNOTES_MONITOR_BUNDLE (the staged archive directory).
+name: songnotes-monitor-standalone
+arch: "${SONGNOTES_MONITOR_ARCH}"
+platform: linux
+version: "${SONGNOTES_MONITOR_VERSION}"
+version_schema: semver
+release: "1"
+section: sound
+priority: optional
+maintainer: "Weird Brains LLC <m3talsmith@gmail.com>"
+vendor: "Weird Brains LLC"
+homepage: https://songnotes.weirdbrains.com
+license: BSD-3-Clause
+description: "Watch session inputs and meters, and record takes. The binary only, without the desktop entry and icon."
+conflicts: [songnotes-monitor, songnotes-monitor-bin]
+overrides:
+  deb:
+    depends: [libc6, libgcc-s1, libstdc++6, libxkbcommon0, libxkbcommon-x11-0, libxcb1, libwayland-client0, libvulkan1, libfontconfig1, libfreetype6, libpipewire-0.3-0, "libasound2t64 | libasound2"]
+  rpm:
+    depends: [glibc, libgcc, libstdc++, libxkbcommon, libxkbcommon-x11, libxcb, libwayland-client, vulkan-loader, fontconfig, freetype, pipewire-libs, alsa-lib]
+  archlinux:
+    depends: [glibc, gcc-libs, libxkbcommon, libxkbcommon-x11, libxcb, wayland, vulkan-icd-loader, fontconfig, freetype2, libpipewire, alsa-lib]
+contents:
+  - src: "${SONGNOTES_MONITOR_BUNDLE}/bin/songnotes-monitor"
+    dst: /usr/bin/songnotes-monitor
+    file_info: {mode: 0755}
+  - src: "${SONGNOTES_MONITOR_BUNDLE}/LICENSE"
+    dst: /usr/share/licenses/songnotes-monitor-standalone/LICENSE
+  - src: "${SONGNOTES_MONITOR_BUNDLE}/README.md"
+    dst: /usr/share/doc/songnotes-monitor-standalone/README.md

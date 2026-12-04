@@ -2,6 +2,12 @@
 
 Running notes, newest first.
 
+## 2026-12-04: release packaging for 1.0.0
+
+- Linux packaging: `scripts/dist-linux.sh`, `dist-linux-container.sh`, `package-smoke.sh`, `sign-dist.sh` and `post-release.sh`, nfpm configs and the desktop entry in `packaging/`, the Arch recipe in `packaging/arch`.
+- `release.toml` has the platform matrix, GitHub files and TAUR package; the homepage is https://songnotes.weirdbrains.com everywhere; README and `docs/packaging.md` rewritten for users; host names, scratch paths and personal names removed from docs.
+- Checked: fmt, clippy `-D warnings`, workspace tests, `run validate`.
+
 ## 2026-12-04: weirdnet-streaming
 
 - `monitor-core` and the window depend on weirdnet-streaming 0.1.0 (and weirdnet-audio-record 0.3, which uses the same stream types) instead of weirdnet-audio-stream 0.3. The local `PeerTable` is gone; the crate's `remote::PeerTable` is used. The earlier uncommitted chromeless work is its own commit (ecfdd60, after `cargo build` updated the window's lock for x11rb).
