@@ -7,7 +7,7 @@ monitor rules.
 - `monitor-core` holds all behaviour and has no UI and no platform code. A GPUI desktop shell (when added) stays thin. GPUI is pinned to the same Zed
   revision as the drum machine.
 - Platforms for now: Linux (Wayland first) and Android. Other platforms wait for the shareable milestone; never claim untested platforms work.
-- Rust edition 2024, `rust-version` 1.99, licence BSD-3-Clause, copyright Weird Brains LLC. No app releases until Michael asks.
+- Rust edition 2024, `rust-version` 1.99, licence BSD-3-Clause, copyright Weird Brains LLC. No app releases until m3talsmith asks.
 - Never open a window on the live desktop. GUI runs happen only in a private virtual display with `env -i`, a private `XDG_RUNTIME_DIR` and no
   inherited `DISPLAY` or `WAYLAND_DISPLAY`; check `/proc/<pid>/environ` first. Audio only on a private null sink.
 - Use published `weirdnet-*` crates as they are. Never modify a `weirdnet-*` crate from this repo; change it in its own repo and release it.
