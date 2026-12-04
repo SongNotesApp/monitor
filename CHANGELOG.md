@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
 ### Added
 
 - Sources from stage apps with meters, latency readouts, arm and a typed trim.

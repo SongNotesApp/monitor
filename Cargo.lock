@@ -2370,7 +2370,7 @@ dependencies = [
 
 [[package]]
 name = "monitor-core"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "tokio",
  "weirdnet-audio-engine",
