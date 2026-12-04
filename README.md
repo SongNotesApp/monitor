@@ -2,6 +2,10 @@
 
 A monitor for [SongNotes](https://songnotes.weirdbrains.com) sessions, by [Weird Brains](https://weirdbrains.com): inputs with meters and latency readouts, stem and mix recording on the bar, and transport. A GPUI desktop app for Linux, Windows and macOS.
 
+![SongNotes monitor](docs/screenshots/04-recording.png)
+
+More screenshots (taken in a virtual display with demo data) are in [docs/screenshots](docs/screenshots).
+
 Homepage: <https://songnotes.weirdbrains.com>
 
 ## Install
