@@ -1,0 +1,23 @@
+# The Nix flake: both packages (the release in packaging/nix/release.json) build, patch and start.
+name: Nix
+on:
+  push:
+    branches: [main]
+    paths: ['flake.nix', 'flake.lock', 'packaging/nix/**', '.github/workflows/nix.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nix:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - run: |
+          nix flake check
+          nix build .#songnotes-monitor -o result-desktop
+          nix build .#songnotes-monitor-standalone -o result-standalone
+          ./result-desktop/bin/songnotes-monitor --version
+          ./result-standalone/bin/songnotes-monitor --version
+          test -f result-desktop/share/applications/songnotes-monitor.desktop
+          test ! -e result-standalone/share/applications
