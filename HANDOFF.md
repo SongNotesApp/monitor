@@ -2,6 +2,10 @@
 
 Running notes, newest first.
 
+## 2026-12-04: per-app launcher icon
+
+- `branding/icon.svg` is this app'''s icon (ink rounded square, logo F'''s smooth ring, a magenta record dot with a headphone arc). `logo-white.svg` / `logo-black.svg` are the shared note-in-the-ring mark, drawn with the same ring. The title bar embeds `icon.svg`. No Android app or Linux packages here yet; `icon-foreground.svg` and `scripts/branding/apply-icon.sh` are ready for when there are.
+
 ## 2026-12-03: the SongNotes theme
 
 - `vendor/songnotes-theme` is a copy of the drum machine's `crates/songnotes-theme` (do not edit it here: change it there and run its `scripts/theme/sync.sh ../monitor`). It is a root workspace member, so its contrast tests run in CI; `desktop/` depends on it by path.
