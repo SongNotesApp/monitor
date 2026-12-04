@@ -27,9 +27,9 @@ todo = "deny"
 [dependencies]
 monitor-core = { path = "../crates/monitor-core" }
 weirdnet-audio-engine = { version = "0.5", features = ["route", "cpal", "pipewire"] }
-weirdnet-audio-record = "0.2"
+weirdnet-audio-record = "0.3"
 weirdnet-audio-route = "0.1"
-weirdnet-audio-stream = { version = "0.3", features = ["route"] }
+weirdnet-streaming = { version = "0.1", features = ["route"] }
 weirdnet-net = "0.8.2"
 weirdnet-service = "0.1"
 weirdnet-songnotes = "0.10"

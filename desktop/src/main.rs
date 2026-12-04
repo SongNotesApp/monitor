@@ -24,13 +24,13 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use weirdnet_audio_record::{LatencyQuality, SourceKind};
 use weirdnet_audio_route::{Direction, PortFormat, PortInfo};
-use weirdnet_audio_stream::clock::{ClockFn, monotonic};
-use weirdnet_audio_stream::net::AllowAll;
 use weirdnet_net::{DiscoveryMode, Handler, Keypair, Multiaddr, Node, NodeConfig, PeerId, WEIRDNET};
 use weirdnet_service::Client;
 use weirdnet_service::net::NetDialer;
 use weirdnet_songnotes::transport::service::{control, sync};
 use weirdnet_songnotes::transport::{Ready, SYNC_MS, TransportFollower};
+use weirdnet_streaming::clock::{ClockFn, monotonic};
+use weirdnet_streaming::net::AllowAll;
 
 const USAGE: &str = "usage: monitor [--live NAME=LINKFILE:NODE/PORT[:device]]... [--transport LINKFILE] [--register ALLOW] [--align MS] [--out DIR]";
 

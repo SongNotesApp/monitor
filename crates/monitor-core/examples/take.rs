@@ -29,14 +29,14 @@ use weirdnet_audio_engine::SinkConfig;
 use weirdnet_audio_engine::router::{RouterAudio, router};
 use weirdnet_audio_record::{LatencyQuality, SourceKind, Take, estimate_offset};
 use weirdnet_audio_route::{Direction, PortFormat, PortInfo};
-use weirdnet_audio_stream::clock::{ClockFn, monotonic};
-use weirdnet_audio_stream::net::AllowAll;
-use weirdnet_audio_stream::remote::LinkState;
 use weirdnet_net::{DiscoveryMode, Handler, Keypair, Multiaddr, Node, NodeConfig, PeerId, WEIRDNET};
 use weirdnet_service::Client;
 use weirdnet_service::net::NetDialer;
 use weirdnet_songnotes::transport::service::{control, sync};
 use weirdnet_songnotes::transport::{Control, Ready, SYNC_MS, TransportFollower};
+use weirdnet_streaming::clock::{ClockFn, monotonic};
+use weirdnet_streaming::net::AllowAll;
+use weirdnet_streaming::remote::LinkState;
 
 struct H;
 impl Handler<String, String> for H {

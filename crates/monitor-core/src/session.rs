@@ -3,7 +3,7 @@
 //!
 //! Every source is a router bus `mon/<id>` (its graph input port) feeding a tap, and stems feed the mix bus `mon/mix`, which
 //! goes to the device (limited at full scale) and to its own tap (not limited, so the mix as heard is the true sum). Device outputs and talkback are recorded beside the music but never mixed. Remote
-//! links come through weirdnet-audio-stream's remote executor, aligned to one whole delay, so sources from different machines
+//! links come through weirdnet-streaming's remote executor, aligned to one whole delay, so sources from different machines
 //! land in the router together.
 //!
 //! Positions are frames of the mix tap (the session's frame clock here). A source's tap starts later than the mix's; the
@@ -15,11 +15,11 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use weirdnet_audio_engine::RenderFn;
 use weirdnet_audio_engine::router::{DEVICE, Route, RouterControl, RouterTap};
 use weirdnet_audio_record::{LatencyRecord, RecordError, SourceKind, StemRecorder, Take};
-use weirdnet_audio_route::{ConnectOptions, Direction, Executor, Graph, NodeId, PortFormat, PortId, PortInfo};
-use weirdnet_audio_stream::clock::ClockFn;
-use weirdnet_audio_stream::net::StreamAuth;
-use weirdnet_audio_stream::remote::{LinkReport, Peers, RemoteExecutor, RemoteOptions};
+use weirdnet_audio_route::{ConnectOptions, Direction, Executor, Graph, PortFormat, PortId, PortInfo};
 use weirdnet_net::{Message, Multiaddr, Node, PeerId};
+use weirdnet_streaming::clock::ClockFn;
+use weirdnet_streaming::net::StreamAuth;
+use weirdnet_streaming::remote::{LinkReport, PeerTable, RemoteExecutor, RemoteOptions};
 
 /// The monitor's node in the graph.
 pub const NODE: &str = "mon";
@@ -43,23 +43,6 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
-}
-
-/// Where the session's other nodes are.
-#[derive(Default)]
-pub struct PeerTable(Mutex<BTreeMap<NodeId, (PeerId, Vec<Multiaddr>)>>);
-
-impl PeerTable {
-    /// Learns or updates where `node` is.
-    pub fn set(&self, node: NodeId, peer: PeerId, addrs: Vec<Multiaddr>) {
-        lock(&self.0).insert(node, (peer, addrs));
-    }
-}
-
-impl Peers for PeerTable {
-    fn locate(&self, node: &NodeId) -> Option<(PeerId, Vec<Multiaddr>)> {
-        lock(&self.0).get(node).cloned()
-    }
 }
 
 /// One source as a UI shows it.

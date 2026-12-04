@@ -13,10 +13,10 @@ use crate::session::MonitorSession;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use weirdnet_audio_record::{LatencyQuality, SourceKind};
-use weirdnet_audio_stream::clock::ClockFn;
-use weirdnet_audio_stream::remote::LinkState;
 use weirdnet_net::Message;
 use weirdnet_songnotes::transport::{Control, TransportFollower};
+use weirdnet_streaming::clock::ClockFn;
+use weirdnet_streaming::remote::LinkState;
 
 /// What a control does.
 #[derive(Clone, Debug, PartialEq)]

@@ -6,10 +6,10 @@
 //! collab app; nothing here can.
 use crate::Monitor;
 use weirdnet_audio_record::{LatencyRecord, SourceKind};
-use weirdnet_audio_stream::StreamInfo;
 use weirdnet_songnotes::perm::{MIC_LISTEN, MIC_RECORD, STREAM_RECORD, STREAM_SUBSCRIBE};
 use weirdnet_songnotes::stage::{Gate, Stage};
 use weirdnet_songnotes::{DeepLink, UserId};
+use weirdnet_streaming::StreamInfo;
 
 /// Why an action was refused: the reasons and where to go in the collab app.
 #[derive(Clone, Debug, PartialEq, Eq)]

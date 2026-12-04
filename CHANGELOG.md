@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+- Streaming comes from the published [weirdnet-streaming](https://crates.io/crates/weirdnet-streaming) 0.1 (the successor of weirdnet-audio-stream), with its shared `PeerTable` in place of a local copy; `weirdnet-audio-record` is 0.3.
+
 - This app'''s launcher icon: `branding/icon.svg` is a near-black ink rounded square, logo F'''s smooth jade-to-cobalt loop ring with a magenta stripe, and a magenta record dot with a headphone arc in the centre. The title bar draws it. `icon-foreground.svg` is the adaptive-icon foreground for when an Android app exists; `scripts/branding/apply-icon.sh` will render it. The shared brand mark stays in `logo-white.svg` and `logo-black.svg`.
 
 - The SongNotes theme. The window takes its colours from the shared tokens (`vendor/songnotes-theme`, an identical copy of the drum machine's `songnotes-theme` crate with its contrast tests, written by the drum machine's `scripts/theme/sync.sh`): near-black ink, cobalt for what is on, hot magenta for recording, electric yellow for picked ports and warnings, jade meters and live links, ink text on the bright fills. Nothing moved and nothing behaves differently. The title bar draws the logo slot, `branding/icon.svg` (a working loop-ring-and-note logo until Michael picks one).

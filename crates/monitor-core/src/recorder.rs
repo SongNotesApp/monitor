@@ -2,7 +2,7 @@
 use crate::meter::Meter;
 use std::collections::BTreeMap;
 use weirdnet_audio_record::{LatencyRecord, RecordError, SourceKind, StemRecorder, Take};
-use weirdnet_audio_stream::{Frame, StreamInfo};
+use weirdnet_streaming::{Frame, StreamInfo};
 
 /// One source as the monitor shows it.
 #[derive(Clone, Debug)]

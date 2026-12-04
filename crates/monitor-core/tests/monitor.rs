@@ -1,6 +1,6 @@
 use monitor_core::*;
 use weirdnet_audio_record::{LatencyQuality, LatencyRecord, SourceKind};
-use weirdnet_audio_stream::{Frame, StreamInfo};
+use weirdnet_streaming::{Frame, StreamInfo};
 
 fn lat(frames: u32) -> LatencyRecord {
     LatencyRecord { frames, quality: LatencyQuality::Reported, how: "test".into() }

@@ -2,10 +2,10 @@
 //! the stored certificate); a take needs the owners' consent.
 use monitor_core::Monitor;
 use weirdnet_audio_record::{LatencyRecord, SourceKind};
-use weirdnet_audio_stream::StreamInfo;
 use weirdnet_songnotes::perm::{STREAM_RECORD, STREAM_SUBSCRIBE};
 use weirdnet_songnotes::stage::{CERT_TTL_MS, Cert, Source, Stage};
 use weirdnet_songnotes::{Decision, Explained, Keypair, Panel, Permission, Person, ProjectId, ProjectView, RoleId, Standing, Step, UserId};
+use weirdnet_streaming::StreamInfo;
 
 fn view(host: &UserId, me: &UserId, record: Decision) -> ProjectView {
     let right = |p: &str, d| Explained { who: me.clone(), permission: Permission::new(p), decision: d, chain: vec![Step::DefaultDeny] };
@@ -81,8 +81,8 @@ fn talkback_needs_its_own_rights_starts_disarmed_and_stays_out_of_the_mix() {
     assert_eq!((l.permission, l.owner), (weirdnet_songnotes::perm::MIC_RECORD, Some(h.clone())), "arming waits for the speaker's consent");
     mon.start_in(&st, 1_000, "take-1").unwrap();
     for i in 0..10u64 {
-        mon.feed("dm1", &weirdnet_audio_stream::Frame::pcm_f32(i, i * 48, 1, &[0.25; 48]));
-        mon.feed("talk-p1-host", &weirdnet_audio_stream::Frame::pcm_f32(i, i * 48, 1, &[0.5; 48]));
+        mon.feed("dm1", &weirdnet_streaming::Frame::pcm_f32(i, i * 48, 1, &[0.25; 48]));
+        mon.feed("talk-p1-host", &weirdnet_streaming::Frame::pcm_f32(i, i * 48, 1, &[0.5; 48]));
     }
     let take = mon.stop().unwrap().unwrap();
     assert_eq!(take.manifest().sources.len(), 1, "the voice is not in the take");
@@ -93,8 +93,8 @@ fn talkback_needs_its_own_rights_starts_disarmed_and_stays_out_of_the_mix() {
     mon.arm_in(&st, 2_000, "talk-p1-host", true).unwrap();
     mon.start_in(&st, 2_000, "take-2").unwrap();
     for i in 0..10u64 {
-        mon.feed("dm1", &weirdnet_audio_stream::Frame::pcm_f32(i, i * 48, 1, &[0.25; 48]));
-        mon.feed("talk-p1-host", &weirdnet_audio_stream::Frame::pcm_f32(i, i * 48, 1, &[0.5; 48]));
+        mon.feed("dm1", &weirdnet_streaming::Frame::pcm_f32(i, i * 48, 1, &[0.25; 48]));
+        mon.feed("talk-p1-host", &weirdnet_streaming::Frame::pcm_f32(i, i * 48, 1, &[0.5; 48]));
     }
     let take = mon.stop().unwrap().unwrap();
     assert_eq!(take.manifest().sources.len(), 2, "allowed: the voice is in the take");

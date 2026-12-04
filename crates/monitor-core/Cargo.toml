@@ -15,7 +15,7 @@ workspace = true
 [dependencies]
 weirdnet-audio-record.workspace = true
 weirdnet-audio-route.workspace = true
-weirdnet-audio-stream.workspace = true
+weirdnet-streaming.workspace = true
 weirdnet-audio-engine.workspace = true
 weirdnet-songnotes.workspace = true
 weirdnet-service.workspace = true

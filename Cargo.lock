@@ -2376,10 +2376,10 @@ dependencies = [
  "weirdnet-audio-engine",
  "weirdnet-audio-record",
  "weirdnet-audio-route",
- "weirdnet-audio-stream 0.3.1",
  "weirdnet-net",
  "weirdnet-service",
  "weirdnet-songnotes",
+ "weirdnet-streaming",
 ]
 
 [[package]]
@@ -3104,6 +3104,12 @@ dependencies = [
  "thiserror 1.0.69",
  "tokio",
 ]
+
+[[package]]
+name = "rtrb"
+version = "0.3.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "342e1478a6e1c839e7405033eabfdc954d4d5dabd39f34e83420a43a95acfb04"
 
 [[package]]
 name = "rustc-hash"
@@ -4071,15 +4077,15 @@ dependencies = [
 
 [[package]]
 name = "weirdnet-audio-record"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "79a3aa849937de63b48999a9ae5d6481be50da7b3b45aaa8940886d6654aa04e"
+checksum = "cab088f1033a820ad62b4afd57f0d1eb15b15e4d788609094581fcf0a992bb0c"
 dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
  "weirdnet-audio-route",
- "weirdnet-audio-stream 0.1.0",
+ "weirdnet-streaming",
 ]
 
 [[package]]
@@ -4090,37 +4096,6 @@ checksum = "5245e196242be052a94e8a1e54c2a13b33e34935978b3786dd87380b4463ac02"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "weirdnet-audio-stream"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17d2f33a15c97fa063f2025af1def201f9cc492dd5b7d6e67980134f1067df1e"
-dependencies = [
- "futures",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "weirdnet-net",
-]
-
-[[package]]
-name = "weirdnet-audio-stream"
-version = "0.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80368183545564a5a6e3d8fb2560fb29123f441290c86258bf4261d926442989"
-dependencies = [
- "futures",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "weirdnet-audio-engine",
- "weirdnet-audio-route",
- "weirdnet-dsp 0.3.0",
- "weirdnet-net",
 ]
 
 [[package]]
@@ -4258,6 +4233,24 @@ dependencies = [
  "weirdnet-contacts",
  "weirdnet-net",
  "weirdnet-service",
+]
+
+[[package]]
+name = "weirdnet-streaming"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d6be13c019d34b502805815bf28aae9cc96fba8f9aa0faf498d20d8fa95a6c1d"
+dependencies = [
+ "futures",
+ "rtrb",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "weirdnet-audio-engine",
+ "weirdnet-audio-route",
+ "weirdnet-dsp 0.3.0",
+ "weirdnet-net",
 ]
 
 [[package]]

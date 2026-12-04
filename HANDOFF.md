@@ -2,6 +2,11 @@
 
 Running notes, newest first.
 
+## 2026-12-04: weirdnet-streaming
+
+- `monitor-core` and the window depend on weirdnet-streaming 0.1.0 (and weirdnet-audio-record 0.3, which uses the same stream types) instead of weirdnet-audio-stream 0.3. The local `PeerTable` is gone; the crate's `remote::PeerTable` is used. The earlier uncommitted chromeless work is its own commit (ecfdd60, after `cargo build` updated the window's lock for x11rb).
+- Checked: fmt, clippy `-D warnings`, workspace tests, window build with `--locked`; virtual display `run-monitor.sh` (debug window; metronome, two `route_link` drum machines, record, trim, re-export, stop): 22 checks, all pass.
+
 ## 2026-12-04: per-app launcher icon
 
 - `branding/icon.svg` is this app'''s icon (ink rounded square, logo F'''s smooth ring, a magenta record dot with a headphone arc). `logo-white.svg` / `logo-black.svg` are the shared note-in-the-ring mark, drawn with the same ring. The title bar embeds `icon.svg`. No Android app or Linux packages here yet; `icon-foreground.svg` and `scripts/branding/apply-icon.sh` are ready for when there are.
