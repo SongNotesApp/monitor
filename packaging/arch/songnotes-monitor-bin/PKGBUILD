@@ -3,8 +3,8 @@
 # (monitor-<ver>-<arch>-unknown-linux-gnu.tar.gz from scripts/dist-linux.sh). No Rust needed.
 # scripts/post-release.sh fills pkgver, _ver and the checksum after the release is published.
 pkgname=songnotes-monitor-bin
-pkgver=1.1.0
-_ver=1.1.0
+pkgver=1.2.0
+_ver=1.2.0
 pkgrel=1
 pkgdesc="Watch session inputs and meters, and record takes, desktop app, prebuilt"
 arch=('x86_64')
@@ -19,7 +19,7 @@ conflicts=('songnotes-monitor' 'songnotes-monitor-standalone')
 options=('!strip' '!debug')
 source_x86_64=("$_repo/releases/download/v$_ver/monitor-$_ver-x86_64-unknown-linux-gnu.tar.gz")
 # From the release's SHA256SUMS.
-sha256sums_x86_64=('c6dd380c10a288304371371b34a720b43d0ed3a4a9063649f95810d00cdddc6a')
+sha256sums_x86_64=('de924d9201603ca7443bd483cb51c1b4646365d29938a25f1213d0ce93a8163b')
 
 package() {
   local bundle="$srcdir/monitor-$_ver-$CARCH-unknown-linux-gnu"
