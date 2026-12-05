@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- The tempo and trim fields have a real caret: Left and Right move it (Ctrl or Cmd by word), Home, End, Delete and Backspace edit at it, a click places it, Shift selects, Ctrl or Cmd+A selects all, and copy, cut and paste work.
+
 ## [1.1.0] - 2026-12-04
 
 ### Added

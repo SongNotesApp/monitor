@@ -15,6 +15,7 @@
 
 mod app;
 mod audio;
+mod caret;
 mod version;
 mod x11_chromeless;
 

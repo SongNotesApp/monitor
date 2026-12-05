@@ -8,6 +8,8 @@
 //! Every colour is `0xRRGGBB`. The tests check WCAG 2 contrast: text at least 4.5:1 against what it sits on, and controls (a lit
 //! pad, an on step, a focus ring, the playhead) at least 3:1 against their neighbours.
 
+pub mod edit;
+
 /// A named colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Token {

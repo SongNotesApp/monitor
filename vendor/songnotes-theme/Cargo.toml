@@ -1,6 +1,6 @@
 [package]
 name = "songnotes-theme"
-description = "SongNotes look: the colour, size and spacing tokens every SongNotes app uses, with their contrast checks. No dependencies."
+description = "SongNotes look: the colour, size and spacing tokens every SongNotes app uses, with their contrast checks, and the caret every edit field shares. No dependencies."
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"

@@ -22,3 +22,4 @@ weirdnet-songnotes.workspace = true
 weirdnet-service.workspace = true
 weirdnet-net.workspace = true
 tokio.workspace = true
+songnotes-theme = { path = "../../vendor/songnotes-theme" }

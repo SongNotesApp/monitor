@@ -4618,6 +4618,7 @@ dependencies = [
 name = "monitor-core"
 version = "1.1.0"
 dependencies = [
+ "songnotes-theme",
  "tokio",
  "weirdnet-audio-engine",
  "weirdnet-audio-record",

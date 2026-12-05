@@ -146,6 +146,18 @@ fn start_and_stop_go_to_the_host_and_record_waits_for_the_next_bar() {
     assert_eq!(d.view().typing, None);
     assert_eq!(d.view().message.as_deref(), Some("asked the host for 96.5 BPM"));
     assert_eq!(sent.lock().unwrap().last(), Some(&Control::Tempo { bpm: 96.5 }));
+    // the caret: arrows move it, text goes in at it, Delete and Backspace take what is beside it, Shift selects, a click places it
+    d.act(Action::BeginTyping(Typed::Tempo));
+    for k in ["left", "left", "5", "delete", "home", "delete"] {
+        d.act(Action::TypingKey(k.into()));
+    }
+    assert_eq!(d.view().typing.as_ref().map(|t| t.1.as_str()), Some("50"), "typed at the caret, then Delete beside it and at the start");
+    d.act(Action::TypingCaret(1, false));
+    d.act(Action::TypingKey("shift+end".into()));
+    assert_eq!((d.view().caret.at, d.view().caret.anchor), (2, 1));
+    d.act(Action::TypingPaste("7x".into()));
+    assert_eq!(d.view().typing.as_ref().map(|t| t.1.as_str()), Some("57"), "paste replaces the selection");
+    d.act(Action::TypingKey("escape".into()));
     d.act(Action::TypeValue(Typed::Tempo, "900".into()));
     assert_eq!(sent.lock().unwrap().last(), Some(&Control::Tempo { bpm: MAX_BPM }));
     assert!(d.view().message.unwrap().contains("limited to 20 to 400"));

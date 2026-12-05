@@ -3,6 +3,7 @@
 //! `monitor_core::desk`.
 
 use crate::audio::Audio;
+use crate::caret::{caret_text, chord, index_at};
 use gpui::{
     App, Context, CursorStyle, Div, FocusHandle, Focusable, Image, ImageFormat, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, ParentElement, Render, SharedString, Stateful, Styled, Window, div, img, prelude::*, px, rgb,
@@ -60,6 +61,8 @@ pub struct MonitorView {
     focus: FocusHandle,
     bar_pressed: bool,
     said: Option<String>,
+    /// Where the open field's text was last laid out (for a click that places the caret).
+    field_bounds: gpui::Bounds<gpui::Pixels>,
 }
 
 impl Focusable for MonitorView {
@@ -78,7 +81,18 @@ impl MonitorView {
         exit_after: Option<u64>,
         cx: &mut Context<Self>,
     ) -> Self {
-        MonitorView { desk, _audio: audio, status, tiling, log, exit_after, focus: cx.focus_handle(), bar_pressed: false, said: None }
+        MonitorView {
+            desk,
+            _audio: audio,
+            status,
+            tiling,
+            log,
+            exit_after,
+            focus: cx.focus_handle(),
+            bar_pressed: false,
+            said: None,
+            field_bounds: Default::default(),
+        }
     }
 
     /// Ticks the desk and redraws about thirty times a second.
@@ -312,13 +326,19 @@ impl MonitorView {
             .text_sm()
             .text_color(rgb(TEXT))
             .cursor(CursorStyle::IBeam)
-            .child(typing.map_or(value, |t| format!("{t}\u{258f}")))
+            .child(match &typing {
+                Some(t) => caret_text(t, v.caret, cx, |this: &mut Self, b| this.field_bounds = b),
+                None => value.into_any_element(),
+            })
             .child(div().text_color(rgb(DIM)).child(unit))
             .on_mouse_down(
                 MouseButton::Left,
-                cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                cx.listener(move |this, ev: &MouseDownEvent, window, cx| {
                     cx.stop_propagation();
-                    this.act(Action::BeginTyping(f.clone()));
+                    match &typing {
+                        Some(t) => this.act(Action::TypingCaret(index_at(t, ev.position.x, this.field_bounds, window), ev.modifiers.shift)),
+                        None => this.act(Action::BeginTyping(f.clone())),
+                    }
                     cx.notify();
                 }),
             );
@@ -439,9 +459,27 @@ impl Render for MonitorView {
             )
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
                 let k = &ev.keystroke;
-                // a typed character as itself ("+" is shift and "="), a named key by its name
-                let key = if k.key.chars().count() == 1 { k.key_char.clone().unwrap_or_else(|| k.key.clone()) } else { k.key.clone() };
-                this.act(Action::TypingKey(key));
+                let m = &k.modifiers;
+                let ctrl = m.control || m.platform;
+                // a typed character as itself ("+" is shift and "="), a named key by its name; Ctrl or Cmd with it, a chord
+                let key = chord(&k.key, k.key_char.as_deref(), ctrl, m.shift, m.alt);
+                let view = this.desk.view();
+                match (ctrl, k.key.as_str(), view.typing.as_ref()) {
+                    (true, "c" | "x", Some((_, text))) => {
+                        if let Some(sel) = view.caret.selection(text) {
+                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(sel));
+                            if k.key == "x" {
+                                this.act(Action::TypingKey("delete".into()));
+                            }
+                        }
+                    }
+                    (true, "v", Some(_)) => {
+                        if let Some(pasted) = cx.read_from_clipboard().and_then(|c| c.text()) {
+                            this.act(Action::TypingPaste(pasted));
+                        }
+                    }
+                    _ => this.act(Action::TypingKey(key)),
+                }
                 cx.notify();
             }))
             .child(self.title_bar(cx))

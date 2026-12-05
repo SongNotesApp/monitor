@@ -10,6 +10,7 @@
 //!   again with the trims set since, re-aligned.
 use crate::clock::next_bar_frame;
 use crate::session::MonitorSession;
+use songnotes_theme::edit::{self, Caret, Outcome, Rules};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use weirdnet_audio_record::{LatencyQuality, SourceKind};
@@ -37,9 +38,14 @@ pub enum Action {
     Export,
     /// Opens a field for typing, holding its value now.
     BeginTyping(Typed),
-    /// A key while a field is open: digits, one point and a leading minus or plus type; "backspace", "enter" (apply) and
-    /// "escape" (cancel) do what they say; anything else is ignored.
+    /// A key while a field is open, as a chord (`"shift+left"`, `"ctrl+a"`): digits, one point and (in a trim) a leading minus or plus
+    /// type at the caret; the arrows, "home", "end", "backspace" and "delete" move and remove as in any field; "enter" applies and
+    /// "escape" cancels; anything else is ignored.
     TypingKey(String),
+    /// Puts the caret at a character of the open field (a click); true keeps the selection's other end (a Shift-click).
+    TypingCaret(usize, bool),
+    /// Types pasted text into the open field at the caret.
+    TypingPaste(String),
     /// Leaves the open field unchanged.
     CancelTyping,
     /// Sets a field from a whole text.
@@ -61,7 +67,10 @@ pub const MAX_TRIM_MS: f64 = 1000.0;
 pub const MIN_BPM: f64 = 20.0;
 /// The fastest tempo the monitor asks for.
 pub const MAX_BPM: f64 = 400.0;
-const MAX_TYPED: usize = 8;
+/// What a field takes: a number, signed for a trim.
+fn rules_of(f: &Typed) -> Rules {
+    Rules::number(8, matches!(f, Typed::Trim(_)))
+}
 
 /// A number as a typed field shows it: to a hundredth, no trailing zeros.
 pub fn number_text(v: f64) -> String {
@@ -140,6 +149,8 @@ pub struct DeskView {
     pub message: Option<String>,
     /// The open field and its text.
     pub typing: Option<(Typed, String)>,
+    /// The caret in the open field's text and the other end of the selection (see `songnotes_theme::edit`).
+    pub caret: Caret,
 }
 
 /// The desk.
@@ -154,6 +165,7 @@ pub struct Desk<Q: Message, R: Message> {
     last: Option<PathBuf>,
     message: Option<String>,
     typing: Option<(Typed, String)>,
+    caret: Caret,
 }
 
 fn kind_name(k: SourceKind) -> &'static str {
@@ -178,7 +190,7 @@ impl<Q: Message, R: Message> Desk<Q, R> {
     /// A desk over `session`, writing takes under `out`. `clock` is the clock the follower syncs on; `align_ms` the links'
     /// alignment (0 when off), which a bar's audio arrives after.
     pub fn new(session: MonitorSession<Q, R>, transport: Option<TransportLink>, clock: ClockFn, align_ms: f64, out: PathBuf) -> Self {
-        Desk { session, transport, clock, align_ms, out, takes: 0, last: None, message: None, typing: None }
+        Desk { session, transport, clock, align_ms, out, takes: 0, last: None, message: None, typing: None, caret: Caret::default() }
     }
 
     /// Shows a message.
@@ -255,6 +267,7 @@ impl<Q: Message, R: Message> Desk<Q, R> {
             last_take: self.last.clone(),
             message: self.message.clone(),
             typing: self.typing.clone(),
+            caret: self.caret,
         }
     }
 
@@ -273,17 +286,18 @@ impl<Q: Message, R: Message> Desk<Q, R> {
                         _ => return self.say("no session transport (start with --transport)"),
                     },
                 };
+                self.caret = Caret::end_of(&text);
                 self.typing = Some((f.clone(), text));
                 Ok(format!("Type the {}, Enter to apply, Escape to cancel", if f == Typed::Tempo { "tempo in BPM" } else { "trim in ms" }))
             }
             Action::TypingKey(key) => {
                 let Some((f, text)) = self.typing.as_mut() else { return };
-                match key.as_str() {
-                    "escape" => {
+                match edit::key(text, &mut self.caret, &key, &rules_of(f)) {
+                    Outcome::Escape => {
                         self.typing = None;
                         Ok("unchanged".into())
                     }
-                    "enter" => {
+                    Outcome::Enter => {
                         let (f, text) = (f.clone(), text.clone());
                         let r = self.type_value(&f, &text);
                         if r.is_ok() {
@@ -291,19 +305,20 @@ impl<Q: Message, R: Message> Desk<Q, R> {
                         }
                         r
                     }
-                    k => {
-                        match k {
-                            "backspace" => {
-                                text.pop();
-                            }
-                            "." if !text.contains('.') && text.len() < MAX_TYPED => text.push('.'),
-                            "-" | "+" if text.is_empty() && matches!(f, Typed::Trim(_)) => text.push_str(k),
-                            k if k.len() == 1 && k.as_bytes()[0].is_ascii_digit() && text.len() < MAX_TYPED => text.push_str(k),
-                            _ => {}
-                        }
-                        return;
-                    }
+                    Outcome::Edited | Outcome::Ignored => return,
                 }
+            }
+            Action::TypingCaret(at, extend) => {
+                if let Some((_, text)) = &self.typing {
+                    self.caret.set(text, at, extend);
+                }
+                return;
+            }
+            Action::TypingPaste(pasted) => {
+                if let Some((f, text)) = self.typing.as_mut() {
+                    self.caret.paste(text, &pasted, &rules_of(f));
+                }
+                return;
             }
             Action::CancelTyping => match self.typing.take() {
                 Some(_) => Ok("unchanged".into()),
