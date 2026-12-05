@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-05
+
+### Changed
+
+- No changes in this app. Released in step with the other SongNotes apps (the drum machine adds opening and saving `.songnotes` project files on the phone and the desktop).
+
 ## [1.2.0] - 2026-12-05
 
 ### Changed
