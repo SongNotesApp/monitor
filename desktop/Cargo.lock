@@ -4616,7 +4616,7 @@ dependencies = [
 
 [[package]]
 name = "monitor-core"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "tokio",
  "weirdnet-audio-engine",
@@ -4630,7 +4630,7 @@ dependencies = [
 
 [[package]]
 name = "monitor-desktop"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "gpui",
  "gpui_platform",

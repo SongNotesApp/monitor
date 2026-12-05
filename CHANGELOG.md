@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
 ### Added
 
 - The version shows small after the window title (with the short commit hash, and marks for uncommitted changes and dev builds), with an About tooltip; `--version` prints the same.
