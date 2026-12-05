@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-05
+
+### Changed
+
+- macOS builds are signed with a Developer ID and notarized by Apple, so they open without the Gatekeeper workaround. `scripts/dist-macos.sh` signs through `scripts/macos-sign.sh` when `MACOS_SIGN_IDENTITY` is set and notarizes when `NOTARY_PROFILE` is set (see docs/packaging.md).
+
 ### Fixed
 
 - The tempo and trim fields have a real caret: Left and Right move it (Ctrl or Cmd by word), Home, End, Delete and Backspace edit at it, a click places it, Shift selects, Ctrl or Cmd+A selects all, and copy, cut and paste work.

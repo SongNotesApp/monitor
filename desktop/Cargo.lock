@@ -4616,7 +4616,7 @@ dependencies = [
 
 [[package]]
 name = "monitor-core"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "songnotes-theme",
  "tokio",
@@ -4631,7 +4631,7 @@ dependencies = [
 
 [[package]]
 name = "monitor-desktop"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "gpui",
  "gpui_platform",

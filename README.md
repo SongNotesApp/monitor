@@ -18,7 +18,7 @@ Download from the [latest release](https://github.com/SongNotesApp/monitor/relea
 - **Nix:** `nix run github:SongNotesApp/monitor`
 - **Any Linux, no root:** unpack `monitor-VERSION-x86_64-unknown-linux-gnu.tar.gz` and run `./install.sh` (installs under `~/.local`; `./install.sh --uninstall` removes it).
 - **Windows (x86_64):** unzip `monitor-VERSION-x86_64-pc-windows-msvc.zip` and run `songnotes-monitor.exe`, or download the standalone `.exe`. The exe is not code-signed, so SmartScreen asks the first time (More info, Run anyway).
-- **macOS (Apple Silicon):** open `monitor-VERSION-aarch64-apple-darwin.dmg` and drag the app to Applications (the zip and tar.gz hold the same app). The app is not notarized, so the first time use right-click, Open.
+- **macOS (Apple Silicon):** open `monitor-VERSION-aarch64-apple-darwin.dmg` and drag the app to Applications (the zip and tar.gz hold the same app). The app is signed with a Developer ID and notarized by Apple, so it opens normally.
 
 Each Linux package comes in two forms: `songnotes-monitor` (with the desktop entry and icons) and `songnotes-monitor-standalone` (the binary only). The binary is `songnotes-monitor`.
 
