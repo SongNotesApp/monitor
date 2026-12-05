@@ -16,6 +16,15 @@ Packages: `songnotes-monitor` (desktop entry and icons) and `songnotes-monitor-s
 `monitor-VERSION-x86_64-unknown-linux-gnu.tar.gz` and `.zip` (with a user-level `install.sh`). nfpm configs are in `packaging/nfpm/`.
 Every binary is smoke-tested with `--version` in each package. Build paths are remapped, so no build-machine path ends up in the binary.
 
+### The version the app shows
+
+The window shows its version small after the title, with an About tooltip, and `--version` prints it. `desktop/build.rs` stamps it:
+the Cargo version, then the short commit hash when the window is built from its own git checkout (`v1.0.1 · 1a2b3c4`), `-dirty` when
+tracked files have uncommitted changes, and `dev` for a debug build. A build without the repository's `.git` (a source tarball, no git
+installed, or a tarball unpacked inside some other repository such as a packaging checkout) shows the plain version (`v1.0.1`); set
+`SONGNOTES_GIT_HASH` to stamp a known commit anyway. Release builds come from a clean tag checkout, so they show `v1.0.1 · <hash>`;
+`--version` still starts with the name and the version, which the package smoke tests read.
+
 
 ## Windows and macOS
 

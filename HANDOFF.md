@@ -2,6 +2,12 @@
 
 Running notes, newest first.
 
+## 2026-12-04: the version shows in the window
+
+- Ask: "There should also be a version that shows on the app, to help us know what version is installed." The title bar has `v1.0.1 · 1a2b3c4` small after "SongNotes monitor", with an About tooltip (`About: SongNotes monitor 1.0.1 · build 1a2b3c4`); `--version` prints `monitor 1.0.1 (1a2b3c4)`.
+- `desktop/build.rs` stamps it (`desktop/src/version.rs`, the same file as the drum machine's): the short hash only when the crate is tracked by the git checkout around it, `-dirty` for uncommitted tracked changes, `dev` for a debug build; a source tarball shows the plain version, `SONGNOTES_GIT_HASH` overrides. See docs/packaging.md.
+- Checked: 6 tests in `desktop/` (`cargo test` there; CI still does not build `desktop/`, see docs/ci-patch), a release build from a `git archive` tarball (plain `monitor 1.0.1`), `scripts/virtual/run-version.sh` on a virtual display.
+
 ## 2026-12-04: Windows and macOS builds
 
 - What changed: the desktop window now builds and draws without a system title bar on Windows (x86_64) and macOS (Apple Silicon), with its own window controls (upper right on Windows, upper left on macOS; the system traffic lights are moved off the window). PipeWire stays Linux only. New `scripts/dist-windows.ps1`, `scripts/dist-macos.sh` and the Release workflow (`windows-2022` and `macos-15` runners) make the zip, exe, dmg and tar.gz; `release.toml` lists them. Release is 1.0.1 because 1.0.0 was tagged before this work.
