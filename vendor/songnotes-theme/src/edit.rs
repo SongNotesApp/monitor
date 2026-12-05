@@ -195,12 +195,24 @@ pub fn key(text: &mut String, caret: &mut Caret, chord: &str, rules: &Rules) -> 
             Outcome::Edited
         }
         "left" => {
-            let to = if ctrl { word_start(&chars, at) } else if at != anchor && !shift { at.min(anchor) } else { at.saturating_sub(1) };
+            let to = if ctrl {
+                word_start(&chars, at)
+            } else if at != anchor && !shift {
+                at.min(anchor)
+            } else {
+                at.saturating_sub(1)
+            };
             go(caret, to);
             Outcome::Edited
         }
         "right" => {
-            let to = if ctrl { word_end(&chars, at) } else if at != anchor && !shift { at.max(anchor) } else { at + 1 };
+            let to = if ctrl {
+                word_end(&chars, at)
+            } else if at != anchor && !shift {
+                at.max(anchor)
+            } else {
+                at + 1
+            };
             go(caret, to);
             Outcome::Edited
         }
