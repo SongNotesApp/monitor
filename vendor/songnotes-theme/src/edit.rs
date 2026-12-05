@@ -26,22 +26,29 @@ pub struct Rules {
     pub plus: bool,
     /// Letters, spaces and `- _ . '` as well as digits (a name).
     pub text: bool,
+    /// Any printable character (a chat message, a link).
+    pub any: bool,
 }
 
 impl Rules {
     /// A whole number of up to `max_len` digits.
     pub const fn digits(max_len: usize) -> Rules {
-        Rules { max_len, point: false, minus: false, plus: false, text: false }
+        Rules { max_len, point: false, minus: false, plus: false, text: false, any: false }
     }
 
     /// A number with a point, and a sign when `signed`.
     pub const fn number(max_len: usize, signed: bool) -> Rules {
-        Rules { max_len, point: true, minus: signed, plus: signed, text: false }
+        Rules { max_len, point: true, minus: signed, plus: signed, text: false, any: false }
     }
 
     /// Any text of up to `max_len` characters.
     pub const fn text(max_len: usize) -> Rules {
-        Rules { max_len, point: false, minus: false, plus: false, text: true }
+        Rules { max_len, point: false, minus: false, plus: false, text: true, any: false }
+    }
+
+    /// Any printable text of up to `max_len` characters.
+    pub const fn any(max_len: usize) -> Rules {
+        Rules { max_len, point: false, minus: false, plus: false, text: false, any: true }
     }
 }
 
@@ -106,7 +113,8 @@ impl Caret {
             return false;
         }
         let sign = |s: char| lo == 0 && !chars.first().is_some_and(|f| *f == '-' || *f == '+') && c == s;
-        let ok = c.is_ascii_digit()
+        let ok = (rules.any && !c.is_control())
+            || c.is_ascii_digit()
             || (c == '.' && rules.point && !chars.contains(&'.'))
             || (sign('-') && rules.minus)
             || (sign('+') && rules.plus)
@@ -187,24 +195,12 @@ pub fn key(text: &mut String, caret: &mut Caret, chord: &str, rules: &Rules) -> 
             Outcome::Edited
         }
         "left" => {
-            let to = if ctrl {
-                word_start(&chars, at)
-            } else if at != anchor && !shift {
-                at.min(anchor)
-            } else {
-                at.saturating_sub(1)
-            };
+            let to = if ctrl { word_start(&chars, at) } else if at != anchor && !shift { at.min(anchor) } else { at.saturating_sub(1) };
             go(caret, to);
             Outcome::Edited
         }
         "right" => {
-            let to = if ctrl {
-                word_end(&chars, at)
-            } else if at != anchor && !shift {
-                at.max(anchor)
-            } else {
-                at + 1
-            };
+            let to = if ctrl { word_end(&chars, at) } else if at != anchor && !shift { at.max(anchor) } else { at + 1 };
             go(caret, to);
             Outcome::Edited
         }
@@ -286,6 +282,7 @@ mod tests {
         assert_eq!(typed("12", &["x", "."], Rules::digits(7)).0, "12", "a whole number takes no point or letters");
         assert_eq!(typed("1234567", &["8"], Rules::digits(7)).0, "1234567", "the limit");
         assert_eq!(typed("ab", &["space", "c", "-"], Rules::text(32)).0, "ab c-");
+        assert_eq!(typed("a", &["!", "\u{7}", "?"], Rules::any(8)).0, "a!?", "any printable character");
     }
 
     #[test]
