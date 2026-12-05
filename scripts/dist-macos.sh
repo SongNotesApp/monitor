@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Release build of the macOS desktop app into dist/ (Apple Silicon only, aarch64): SongNotes Monitor.app in
 # monitor-VER-aarch64-apple-darwin.zip and .dmg, and the app plus the bare binary in .tar.gz.
-# The app is ad-hoc signed (codesign -s -), not Developer ID signed or notarized: Gatekeeper asks the first time
-# (right-click, Open). With MACOS_SIGN_IDENTITY set (a Developer ID Application identity in the keychain) the app is
-# signed with it and the hardened runtime; notarizing is a separate step (xcrun notarytool) that needs the Apple
-# credentials. Build paths are remapped out of the binary.
+# The app is ad-hoc signed (codesign -s -) unless MACOS_SIGN_IDENTITY names a Developer ID Application identity in the keychain: then the
+# app, the bare binary and the dmg are signed with it and the hardened runtime, and with NOTARY_PROFILE (a notarytool keychain profile)
+# the app and the dmg are notarized and stapled (scripts/macos-sign.sh). Unsigned builds ask Gatekeeper the first time (right-click,
+# Open). Build paths are remapped out of the binary.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$(pwd)
@@ -53,13 +53,12 @@ if command -v rsvg-convert >/dev/null && command -v iconutil >/dev/null; then
 else
   echo "rsvg-convert or iconutil not found: the app has no icon" >&2
 fi
-identity=${MACOS_SIGN_IDENTITY:--}
-if [ "$identity" = - ]; then
+if [ -z "${MACOS_SIGN_IDENTITY:-}" ]; then
   codesign --force --deep -s - "$app"
   echo "signing: ad-hoc (not Developer ID signed or notarized)"
 else
-  codesign --force --deep --options runtime --timestamp -s "$identity" "$app"
-  echo "signing: $identity"
+  scripts/macos-sign.sh app "$b"
+  echo "signing: Developer ID${NOTARY_PROFILE:+, notarized}"
 fi
 codesign --verify --deep --strict "$app"
 "$app/Contents/MacOS/songnotes-monitor" --version
@@ -70,4 +69,5 @@ rm -f "dist/$name.zip" "dist/$name.tar.gz" "dist/$name.dmg"
 ( cd "$stage" && ditto -c -k --sequesterRsrc --keepParent "$name" "$root/dist/$name.zip" )
 tar -C "$stage" -czf "dist/$name.tar.gz" "$name"
 hdiutil create -quiet -volname "SongNotes Monitor" -srcfolder "$b" -ov -format UDZO "dist/$name.dmg"
+scripts/macos-sign.sh dmg "dist/$name.dmg"
 ls -l dist/
